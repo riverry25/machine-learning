@@ -1,4 +1,4 @@
 Konfigurasi,Hidden_Layer,Total_Parameter,Alpha_L2,LR_Init,Early_Stopping,Epoch_Aktual,Loss_Awal,Loss_Akhir,Loss_Min,Best_Internal_Val_Acc,CV_Train_ROC_AUC,CV_Val_ROC_AUC,Gap_Train_Val,CV_PR_AUC,CV_LogLoss,Waktu_Fit_1Model_dtk,Waktu_CV_5Fold_dtk
-"B1. (32,) Early Stopping = True","(32,)",1025,0.001,0.001,True,48,0.6664,0.3912,0.3912,0.8144,0.8517,0.8398,0.0119,0.651,0.4244,1.791,6.9
-"B2. (32,) Early Stopping = False","(32,)",1025,0.001,0.001,False,300,0.6436,0.3556,0.3552,,0.9051,0.8203,0.0848,0.6209,0.4605,13.493,52.61
-"B3. Combined Stress Test (128,64), alpha=1e-5, ES=False","(128, 64)",12289,1e-05,0.001,False,150,0.4859,0.134,0.1337,,0.9923,0.7753,0.2169,0.5164,1.018,16.209,65.45
+"B1. (32,) Early Stopping = True","(32,)",1025,0.001,0.001,True,48,0.6664,0.3912,0.3912,0.8144,0.8517,0.8398,0.0119,0.651,0.4244,0.876,3.4
+"B2. (32,) Early Stopping = False","(32,)",1025,0.001,0.001,False,300,0.6436,0.3556,0.3552,,0.9051,0.8203,0.0848,0.6209,0.4605,6.06,23.27
+"B3. Combined Stress Test (128,64), alpha=1e-5, ES=False","(128, 64)",12289,1e-05,0.001,False,150,0.4859,0.134,0.1337,,0.9923,0.7753,0.2169,0.5164,1.018,9.25,41.34

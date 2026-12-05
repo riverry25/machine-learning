@@ -1,7 +1,7 @@
 Aspek,Logistic Regression,Decision Tree (depth=5),"MLP (32,) Early Stopping",Gradient Boosting (P12)
-"Waktu fit 1 model (X_dev, detik)",0.108 dtk,0.080 dtk,1.059 dtk,0.575 dtk
-"Waktu 5-fold CV (detik, n_jobs=1)",1.52 dtk,1.09 dtk,6.45 dtk,2.64 dtk
-Waktu inferensi N=1.409 (ms),12.88 ms,11.61 ms,12.29 ms,11.18 ms
+"Waktu fit 1 model (Median [Min-Max], dtk)",0.058 dtk [0.053-0.066],0.042 dtk [0.042-0.043],0.851 dtk [0.845-0.892],0.403 dtk [0.401-0.405]
+"Waktu 5-fold CV (Median [Min-Max], dtk)",0.45 dtk [0.43-0.51],0.34 dtk [0.33-0.34],3.21 dtk [3.09-3.27],1.86 dtk [1.86-1.86]
+"Waktu inferensi N=1.409 (Median [Min-Max], ms)",9.22 ms [9.00-11.25],9.53 ms [9.52-10.02],9.75 ms [9.63-9.83],10.15 ms [9.72-10.20]
 Stabilitas (Std 5-Seed vs Std 5-Fold),Seed=0.00000 (deterministik) | Fold=0.0125,Seed=0.00001 | Fold=0.0103,Seed=0.00204 (stokastik) | Fold=0.0077,Seed=0.00000 (subsample=1.0) | Fold=0.0132
 Interpretabilitas,Tinggi: koefisien beta dan arah hubungan tiap fitur terbaca langsung.,Sangat tinggi: aturan keputusan if-then mudah diaudit tim CRM.,Rendah (black-box): 1025 bobot tersebar antar-neuron.,Sedang: menyediakan feature importance global pada 80 pohon dangkal.
 Risiko Overfitting (Gap CV),Sangat rendah (Gap=0.0034; dibatasi linearitas & L2).,Sedang (Gap=0.0209; ditahan max_depth=5 & leaf=20).,"Terkendali pada (32,) (Gap=0.0112), namun tinggi jika kapasitas dibesarkan.",Rendah-sedang (Gap=0.0129; ditahan max_depth=2).
