@@ -1,0 +1,11 @@
+# Keputusan Kelayakan MLPClassifier untuk Artikel UAS
+**Mahasiswa:** Sayyid Nur Sabiq (NIM: 241730056) | **Kelas:** 5 INF B  
+**Dataset:** `Telco-Customer-Churn.csv` ($N = 7.043$: `X_dev` $= 5.634$, `X_test_final` $= 1.409$)
+
+## Ringkasan Kelebihan, Keterbatasan, Risiko, dan Keputusan
+
+Pada eksperimen Pertemuan 13, saya menguji arsitektur kompak `MLPClassifier(hidden_layer_sizes=(32,), activation='relu', solver='adam', alpha=0.001, learning_rate_init=0.001, batch_size=64, max_iter=300, early_stopping=True, validation_fraction=0.15, n_iter_no_change=15)` dengan total **1.025 parameter** di dalam `Pipeline` anti-leakage (`SimpleImputer` + `StandardScaler` + `OneHotEncoder`). Pada 5-fold Stratified CV `X_dev` lintas 5 *random seed* (`[42, 7, 123, 2024, 2026]`), MLP mencatat rata-rata **CV ROC-AUC = 0,8431** (`Std` antar-seed `0,00204`, `Gap = 0,0112`). Capaian ini sedikit di bawah `LogisticRegression` (**0,8461**, `Std = 0,00000`) dan `GradientBoosting` P12 (**0,8495**, `Std = 0,00000`), serta lebih baik daripada `DecisionTree (depth=5)` (**0,8293**).
+
+Pada evaluasi `X_test_final` (`SEED = 42`), MLP memperoleh **Test ROC-AUC = 0,8442**, **PR-AUC = 0,6385**, **ECE = 0,0256**, serta biaya kesalahan `$16.660` pada ambang terkunci `t = 0,30` (*flag rate* `35,98%`, `Recall = 0,7326`). Lewat uji *bootstrap* berpasangan 3.000 ulangan, MLP memang unggul signifikan atas `DecisionTree` pada `ROC-AUC` (`+0,0168`, 95% CI `[0,0032; 0,0306]`), tetapi **tidak berbeda signifikan** dibanding `LogisticRegression` (CI selisih `ROC-AUC [-0,0023; 0,0065]`; selisih biaya `[-$660; +$1.500]`) maupun `GradientBoosting` P12 (CI selisih `ROC-AUC [-0,0081; 0,0055]`; biaya `[-$100; +$2.480]`). Selain itu, **123 dari 1.409 akun (8,73%)** berubah keputusan di `t = 0,30` antar-5-seed, waktu latih 5-fold CV MLP sekitar empat kali lebih lama daripada `LogisticRegression`, dan bobotnya sulit dijelaskan (*black-box*).
+
+**Keputusan untuk Artikel UAS:** **MLP TIDAK dijadikan model utama** artikel UAS, melainkan dipakai sebagai **pembanding/eksperimen ablasi** untuk menunjukkan secara empiris bahwa pada data tabular $N = 7.043$, model *ensemble* (`GradientBoosting` P12) dan baseline linear (`LogisticRegression` P11) lebih stabil, lebih hemat biaya kesalahan, dan lebih mudah dijelaskan.

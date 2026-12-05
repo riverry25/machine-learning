@@ -1,0 +1,10 @@
+Model,Threshold,Test_ROC_AUC,Test_PR_AUC,Test_Brier,Test_ECE_10Bin,Test_Recall,Test_Specificity,Test_Precision,Test_F1,Flag_Rate_Pct,TP,FP,FN,Biaya_Test_USD,Waktu_Fit_dtk,Waktu_Inferensi_ms
+DummyClassifier (Majority),0.5,0.5,0.2654,0.2654,0.2654,0.0,1.0,0.0,0.0,0.0,0,0,374,44880.0,0.05,10.18
+LogisticRegression (Baseline Klasik P11),0.5,0.842,0.6348,0.138,0.0251,0.5588,0.8947,0.6572,0.604,22.57,209,109,165,21980.0,0.064,10.66
+LogisticRegression (Baseline Klasik P11),0.3,0.842,0.6348,0.138,0.0251,0.754,0.7478,0.5193,0.615,38.54,282,261,92,16260.0,0.064,10.66
+DecisionTreeClassifier (max_depth=5),0.5,0.8274,0.6166,0.1412,0.0274,0.5455,0.886,0.6335,0.5862,22.85,204,118,170,22760.0,0.046,10.1
+DecisionTreeClassifier (max_depth=5),0.3,0.8274,0.6166,0.1412,0.0274,0.7674,0.7217,0.4991,0.6048,40.81,287,288,87,16200.0,0.046,10.1
+"MLPClassifier (32,) Early Stopping",0.5,0.8442,0.6385,0.1371,0.0256,0.516,0.9005,0.652,0.5761,21.01,193,103,181,23780.0,0.918,11.34
+"MLPClassifier (32,) Early Stopping",0.3,0.8442,0.6385,0.1371,0.0256,0.7326,0.7749,0.5404,0.622,35.98,274,233,100,16660.0,0.918,11.34
+GradientBoosting (Tuned P12 Referensi),0.5,0.8455,0.6578,0.1361,0.014,0.4866,0.9053,0.65,0.5566,19.87,182,98,192,25000.0,0.45,10.09
+GradientBoosting (Tuned P12 Referensi),0.3,0.8455,0.6578,0.1361,0.014,0.7727,0.7449,0.5226,0.6235,39.25,289,264,85,15480.0,0.45,10.09

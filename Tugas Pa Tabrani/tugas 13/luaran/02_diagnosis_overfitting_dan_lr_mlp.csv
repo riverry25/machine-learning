@@ -1,0 +1,5 @@
+Konfigurasi_MLP,Hidden_Layer,LR_Init,Alpha_L2,Early_Stopping,Epoch_Aktual,Loss_Akhir,Loss_Min,CV_Train_ROC_AUC,CV_Val_ROC_AUC,Gap_Train_Val,CV_LogLoss,Waktu_CV_5Fold_dtk,Diagnosis
+1. MLP Kecil + Early Stopping (Utama: lr=0.001),"(32,)",0.001,0.001,True,48,0.3912,0.3912,0.8517,0.8398,0.0119,0.4244,3.68,Konvergen stabil & generalisasi terkendali
+"2. MLP Besar Tanpa Early Stopping (Uji Overfitting: 128,64)","(128, 64)",0.001,1e-05,False,150,0.134,0.1337,0.9923,0.7753,0.2169,1.018,42.51,Overfitting berat (gap latih-validasi lebar)
+"3. MLP Kecil LR Besar (lr=0.1, Early Stopping)","(32,)",0.1,0.001,True,28,0.4254,0.4169,0.8457,0.8394,0.0063,0.4349,2.78,Osilasi loss akibat LR besar; tertahan early stopping
+"4. MLP Kecil LR Ekstrem (lr=0.5, Early Stopping)","(32,)",0.5,0.001,True,20,0.5959,0.4492,0.7824,0.7769,0.0056,0.4857,2.34,Tidak stabil / gagal konvergen optimal akibat LR besar
