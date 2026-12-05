@@ -1,0 +1,5 @@
+Aspek,Hasil,Status
+Dimensi Data,"7.043 baris, 21 kolom",Lengkap
+Duplikasi Akun,0 duplikat pada customerID,Aman
+Spasi Kosong TotalCharges,11 baris (seluruhnya tenure=0),Diimputasi 0.0
+Ketidakseimbangan Kelas,"No 73,46% vs Yes 26,54%",Wajib metrik Recall/F1

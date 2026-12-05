@@ -1,0 +1,4 @@
+OpenAlex API & Dataset Notice
+Generated: 2026-11-27 03:17:35 +07:00
+Terms: https://help.openalex.org/
+Please verify individual paper/dataset licenses before redistribution.

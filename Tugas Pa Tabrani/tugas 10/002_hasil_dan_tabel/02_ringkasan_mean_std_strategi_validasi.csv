@@ -1,0 +1,5 @@
+Strategi Validasi,Jumlah Split,F1-Score (Mean ± Std),Recall Churn (Mean ± Std),ROC-AUC (Mean ± Std),Accuracy (Mean ± Std),Rentang Proporsi Churn Val (%)
+0. Single Holdout (80:20),1,0.6340 ± 0.0000,0.7993 ± 0.0000,0.8483 ± 0.0000,0.7551 ± 0.0000,26.53% s.d. 26.53%
+1. StratifiedKFold (5-Fold Utama),5,0.6298 ± 0.0225,0.8020 ± 0.0379,0.8459 ± 0.0124,0.7499 ± 0.0144,26.53% s.d. 26.55%
+2. KFold Standar (Tanpa Stratifikasi),5,0.6332 ± 0.0219,0.8092 ± 0.0058,0.8456 ± 0.0045,0.7517 ± 0.0102,24.40% s.d. 28.39%
+3. GroupKFold (Kohort Paket & Bayar),5,0.5714 ± 0.0969,0.6955 ± 0.1643,0.8018 ± 0.0420,0.7590 ± 0.0723,14.41% s.d. 57.46%

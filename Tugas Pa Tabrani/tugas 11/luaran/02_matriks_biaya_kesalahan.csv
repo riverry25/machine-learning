@@ -1,0 +1,3 @@
+Kondisi_Aktual,Prediksi_Bertahan_0,Prediksi_Churn_1
+Aktual: Bertahan (y = 0),TN: Biaya Kesalahan = $0 (Pelanggan loyal tidak diganggu),FP: Biaya Kesalahan = $20 (Pemborosan promo retensi & waktu agen CRM)
+Aktual: Churn (y = 1),FN: Biaya Kesalahan = $120 (Kehilangan pelanggan bernilai tinggi tanpa intervensi),TP: Biaya Kesalahan = $0 (Target tepat sasaran untuk tindakan retensi)

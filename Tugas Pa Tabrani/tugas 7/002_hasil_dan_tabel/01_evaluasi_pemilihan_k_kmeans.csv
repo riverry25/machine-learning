@@ -1,0 +1,7 @@
+Nilai k,Inertia,Silhouette Score,Keterangan
+2,9712.11,0.4797,Terlalu umum
+3,6186.19,0.4515,TITIK SIKU OPTIMAL (ELBOW POINT)
+4,4148.48,0.4722,Mulai melandai
+5,3111.4,0.4437,Klaster terpecah
+6,2562.93,0.4397,Kompleks
+7,2204.45,0.4501,Tidak praktis bagi bisnis

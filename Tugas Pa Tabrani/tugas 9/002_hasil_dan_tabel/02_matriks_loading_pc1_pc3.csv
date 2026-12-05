@@ -1,0 +1,31 @@
+,Loading PC1,Loading PC2,Loading PC3
+InternetService_No,0.3018,0.1191,0.0647
+OnlineSecurity_No internet service,0.3018,0.1191,0.0647
+TechSupport_No internet service,0.3018,0.1191,0.0647
+StreamingTV_No internet service,0.3018,0.1191,0.0647
+DeviceProtection_No internet service,0.3018,0.1191,0.0647
+OnlineBackup_No internet service,0.3018,0.1191,0.0647
+StreamingMovies_No internet service,0.3018,0.1191,0.0647
+MonthlyCharges,-0.2819,0.086,0.2224
+TotalCharges,-0.1857,0.376,0.044
+StreamingMovies_Yes,-0.1805,0.1442,0.035
+StreamingTV_Yes,-0.1801,0.1398,0.0516
+InternetService_Fiber optic,-0.1791,-0.0349,0.3553
+DeviceProtection_Yes,-0.1607,0.1939,-0.0658
+OnlineBackup_Yes,-0.1545,0.1671,-0.0632
+PaymentMethod_Mailed check,0.1339,-0.0544,-0.099
+TechSupport_Yes,-0.1298,0.1912,-0.1862
+OnlineSecurity_Yes,-0.1211,0.1694,-0.1921
+PaperlessBilling_Yes,-0.1191,-0.0651,0.1246
+MultipleLines_Yes,-0.1104,0.1919,0.2626
+PaymentMethod_Electronic check,-0.0945,-0.2162,0.1823
+tenure,-0.0751,0.4354,-0.0644
+SeniorCitizen,-0.0722,-0.0593,0.1352
+Dependents_Yes,0.0423,0.1834,-0.1099
+Contract_Two year,0.0363,0.3513,-0.1182
+PhoneService_Yes,0.0308,0.1191,0.5112
+MultipleLines_No phone service,-0.0308,-0.1191,-0.5112
+Partner_Yes,-0.0254,0.2605,-0.0413
+PaymentMethod_Credit card (automatic),-0.0135,0.1818,-0.0837
+gender_Male,0.0067,-0.0065,0.0004
+Contract_One year,-0.0041,0.0967,-0.0443

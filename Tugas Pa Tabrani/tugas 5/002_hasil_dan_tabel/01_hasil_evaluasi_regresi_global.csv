@@ -1,0 +1,3 @@
+Model,MAE,RMSE,MSE,R2 Score,Catatan
+Baseline (Mean Prediction),26.0328,30.0938,905.6368,-0.0003,Tanpa fitur layanan (menebak $64.76)
+Regresi Linear Final (P04),0.7893,1.0513,1.1052,0.9988,Menggunakan seluruh portofolio layanan

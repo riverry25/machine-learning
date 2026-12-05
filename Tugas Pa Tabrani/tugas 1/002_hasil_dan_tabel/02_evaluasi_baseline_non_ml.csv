@@ -1,0 +1,3 @@
+Model,Akurasi,Recall,Presisi,F1-Score,TP,FP,TN,FN
+Baseline 1: Majority Class ('No'),0.7346,0.0,0.0,0.0,0,0,5174,1869
+Baseline 2: Heuristik CRM (M2M & tenure <= 12),0.7423,0.5479,0.5135,0.5302,1024,970,4204,845

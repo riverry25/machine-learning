@@ -1,0 +1,5 @@
+Aspek Audit,Temuan Data,Tindakan pada Alur Kerja
+Dimensi Tabel & Unit Analisis,"7043 baris akun unik, 21 kolom",Satu baris = satu akun pelanggan
+Duplikasi Baris & ID Unik,0 duplikat; 7043 customerID unik,Drop kolom customerID sebelum split
+Anomali Tipe & Missing Value TotalCharges,11 baris berisi spasi kosong (seluruhnya pada tenure=[0]),Cast ke float64 & imputasi di dalam Pipeline latih
+Distribusi Target Churn,"No = 5174 (73,46%), Yes = 1869 (26,54%)",Gunakan Stratified Split & class_weight='balanced'

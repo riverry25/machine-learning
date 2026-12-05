@@ -1,0 +1,3 @@
+Metode_Pencarian,Jumlah_Kandidat,Jumlah_Fold,Fit_CV,Total_Fit_Dengan_Refit,Total_Waktu_Dinding_dtk,Rata2_Fit_Time_per_Model_dtk,Rata2_Score_Time_dtk,Best_CV_ROC_AUC
+GridSearchCV (Utama - Eksplorasi Penuh),24,5,120,121,19.32,1.4306,0.0919,0.8495
+RandomizedSearchCV (Pembanding 50% Anggaran),12,5,60,61,5.54,1.1714,0.0871,0.8495

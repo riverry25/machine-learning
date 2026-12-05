@@ -1,0 +1,8 @@
+Model_dan_Ambang,Threshold,CV_ROC_AUC_Mean,CV_ROC_AUC_Std,Test_ROC_AUC,CV_PR_AUC_Mean,Test_PR_AUC,CV_Brier_Mean,Test_Brier,Test_ECE_10Bin,Test_Recall,Test_F1,Flag_Rate_Pct,Biaya_Kesalahan_USD,Waktu_CV_atau_Tuning_dtk,Delta_Test_ROC_AUC_vs_LogReg,Delta_Test_PR_AUC_vs_LogReg,Selisih_Biaya_vs_LR_t050_USD,Selisih_Biaya_vs_LR_t030_USD
+"Baseline 1: DummyClassifier (Majority, t=0.50)",0.5,0.5,0.0,0.5,0.2654,0.2654,0.2654,0.2654,0.2654,0.0,0.0,0.0,44880.0,0.42,-0.342,-0.3694,-22900.0,-28620.0
+Baseline 2: LogisticRegression P11 (t=0.50),0.5,0.8461,0.0125,0.842,0.6614,0.6348,0.1351,0.138,0.0251,0.5588,0.604,22.57,21980.0,0.64,0.0,0.0,0.0,-5720.0
+Baseline 2: LogisticRegression P11 (t=0.30 Terkunci),0.3,0.8461,0.0125,0.842,0.6614,0.6348,0.1351,0.138,0.0251,0.754,0.615,38.54,16260.0,0.64,0.0,0.0,5720.0,0.0
+Sebelum Tuning: GradientBoosting Default (t=0.50),0.5,0.8477,0.0119,0.8426,0.6669,0.6554,0.1344,0.1369,0.0125,0.516,0.577,20.94,23760.0,4.0,0.0006,0.0206,-1780.0,-7500.0
+Sebelum Tuning: GradientBoosting Default (t=0.30),0.3,0.8477,0.0119,0.8426,0.6669,0.6554,0.1344,0.1369,0.0125,0.7567,0.6247,37.76,15900.0,4.0,0.0006,0.0206,6080.0,360.0
+Best Estimator: GradientBoosting Tuned (t=0.50),0.5,0.8495,0.0132,0.8455,0.6672,0.6578,0.1339,0.1361,0.014,0.4866,0.5566,19.87,25000.0,19.32,0.0035,0.023,-3020.0,-8740.0
+Best Estimator: GradientBoosting Tuned (t=0.30 Terkunci),0.3,0.8495,0.0132,0.8455,0.6672,0.6578,0.1339,0.1361,0.014,0.7727,0.6235,39.25,15480.0,19.32,0.0035,0.023,6500.0,780.0

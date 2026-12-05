@@ -1,0 +1,3 @@
+Model,5-Fold CV F1 (Mean±Std),Final Test F1,Final Test Recall,Final Test ROC-AUC,Final Test Accuracy,Status Generalisasi
+Logistic Regression (Balanced Pipeline),0.6298 ± 0.0225,0.6136,0.7834,0.8417,0.7381,Sangat Stabil (Skor Test konsisten di dalam rentang CV)
+"Decision Tree Teroptimasi (depth=5, Balanced)",0.6000 ± 0.0174,0.6176,0.8075,0.8305,0.7346,Recall Tertinggi (Sensitif menangkap pelanggan churn)

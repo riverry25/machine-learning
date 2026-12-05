@@ -1,0 +1,5 @@
+Hyperparameter,Nilai_Uji,Jumlah_Nilai,Alasan_Pemilihan
+clf__n_estimators,"[80, 150]",2,80 pohon menjaga model ringkas dan cepat di 30 fitur hasil OHE; 150 pohon menguji penambahan kapasitas aditif tanpa membuat waktu latih terlalu lama.
+clf__learning_rate,"[0.05, 0.10]",2,"0,05 memberi langkah shrinkage lebih halus agar terhindar dari overfit; 0,10 merupakan nilai standar bawaan untuk konvergensi pada jumlah pohon sedang."
+clf__max_depth,"[2, 3, 4]",3,Depth 2 membatasi pohon pada interaksi berpasangan; depth 3 adalah nilai bawaan standar; depth 4 menguji apakah pohon lebih dalam masih bermanfaat.
+clf__subsample,"[0.8, 1.0]",2,"0,8 menguji stochastic gradient boosting untuk mengurangi variansi; 1,0 memakai seluruh sampel latih tiap iterasi sebagai pembanding standar."

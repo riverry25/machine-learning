@@ -1,0 +1,22 @@
+Nama Variabel,Tipe Data,Peran,Keterangan
+customerID,String,ID Unik (Didrop),Identitas akun pelanggan
+gender,Kategorikal,Demografi,"Jenis kelamin (Male, Female)"
+SeniorCitizen,Biner,Demografi,"Lansia (1=Ya, 0=Tidak)"
+Partner,Biner,Demografi,"Punya pasangan (Yes, No)"
+Dependents,Biner,Demografi,Punya tanggungan keluarga
+tenure,Numerik Diskrit,Akun,Lama langganan (Bulan)
+PhoneService,Biner,Layanan,Langganan telepon rumah
+MultipleLines,Kategorikal,Layanan,Banyak saluran telepon
+InternetService,Kategorikal,Layanan,"DSL, Fiber optic, No"
+OnlineSecurity,Kategorikal,Layanan,Proteksi keamanan online
+OnlineBackup,Kategorikal,Layanan,Pencadangan data online
+DeviceProtection,Kategorikal,Layanan,Asuransi perangkat
+TechSupport,Kategorikal,Layanan,Dukungan teknis prioritas
+StreamingTV,Kategorikal,Layanan,Streaming siaran TV
+StreamingMovies,Kategorikal,Layanan,Streaming film
+Contract,Kategorikal,Akun,"Month-to-month, 1 yr, 2 yr"
+PaperlessBilling,Biner,Akun,"Tagihan digital (Yes, No)"
+PaymentMethod,Kategorikal,Akun,Metode pembayaran
+MonthlyCharges,Numerik Kontinu,Finansial,Tagihan per bulan ($)
+TotalCharges,Numerik Kontinu,Finansial,Total akumulasi tagihan ($)
+Churn,Biner,Target,"Status berhenti (1=Yes, 0=No)"

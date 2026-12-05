@@ -1,0 +1,7 @@
+Model,Prevalensi_Aktual,Rata2_Probabilitas_Prediksi,Selisih_Bias_Prob,Brier_Score,Log_Loss,ECE_10_Bins,ROC_AUC,PR_AUC
+Logistic Regression Utama (Unweighted),0.2653,0.2591,-0.0062,0.1333,0.4139,0.0287,0.8481,0.6663
+Logistic Regression + Platt Scaling (Sigmoid),0.2653,0.2593,-0.006,0.1335,0.414,0.0282,0.8482,0.6665
+Logistic Regression + Isotonic Regression,0.2653,0.2581,-0.0072,0.1332,0.4412,0.0266,0.8482,0.6617
+Logistic Regression (class_weight='balanced'),0.2653,0.4087,0.1434,0.1625,0.4824,0.1434,0.8483,0.6668
+"Decision Tree (max_depth=5, Balanced)",0.2653,0.4072,0.1419,0.1717,0.5264,0.1431,0.8305,0.6092
+Gradient Boosting Classifier,0.2653,0.2601,-0.0052,0.1329,0.4125,0.0327,0.8505,0.6705

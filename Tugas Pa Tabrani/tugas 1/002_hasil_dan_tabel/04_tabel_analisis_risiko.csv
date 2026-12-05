@@ -1,0 +1,5 @@
+Skenario,Dampak,Pencegahan
+False Negative,Kehilangan pendapatan berulang bulanan,Prioritaskan Recall
+False Positive,Pemborosan anggaran diskon retensi,Skema benefit bertingkat
+Model Drift,Model usang akibat perang tarif kompetitor,Retraining berkala tiap kuartal
+Bias Demografi,Diskriminasi pada kelompok lansia / low spender,Audit metrik per subgrup

@@ -1,0 +1,17 @@
+strategi,fold,skor,f1,recall,roc_auc,accuracy,proporsi_churn_val (%),ukuran_train,ukuran_validasi,catatan
+0. Single Holdout (80:20),Holdout_Tunggal,0.634,0.634,0.7993,0.8483,0.7551,26.53,4507,1127,"Satu titik estimasi (F1=0.6340, Rec=0.7993, AUC=0.8483)"
+1. StratifiedKFold (5-Fold Utama),Fold 1,0.6543,0.6543,0.8261,0.847,0.7684,26.53,4507,1127,Churn Val=26.53% | Rec=0.8261 | AUC=0.8470
+1. StratifiedKFold (5-Fold Utama),Fold 2,0.5931,0.5931,0.7458,0.8254,0.7285,26.53,4507,1127,Churn Val=26.53% | Rec=0.7458 | AUC=0.8254
+1. StratifiedKFold (5-Fold Utama),Fold 3,0.6194,0.6194,0.8027,0.8416,0.7382,26.53,4507,1127,Churn Val=26.53% | Rec=0.8027 | AUC=0.8416
+1. StratifiedKFold (5-Fold Utama),Fold 4,0.6514,0.6514,0.8562,0.8626,0.7569,26.53,4507,1127,Churn Val=26.53% | Rec=0.8562 | AUC=0.8626
+1. StratifiedKFold (5-Fold Utama),Fold 5,0.6306,0.6306,0.7793,0.8531,0.7575,26.55,4508,1126,Churn Val=26.55% | Rec=0.7793 | AUC=0.8531
+2. KFold Standar (Tanpa Stratifikasi),Fold 1,0.6263,0.6263,0.809,0.8378,0.7533,25.55,4507,1127,Churn Val=25.55% | Rec=0.8090 | AUC=0.8378
+2. KFold Standar (Tanpa Stratifikasi),Fold 2,0.6008,0.6008,0.8073,0.8494,0.7382,24.4,4507,1127,Churn Val=24.40% | Rec=0.8073 | AUC=0.8494
+2. KFold Standar (Tanpa Stratifikasi),Fold 3,0.6684,0.6684,0.8187,0.8505,0.7693,28.39,4507,1127,Churn Val=28.39% | Rec=0.8187 | AUC=0.8505
+2. KFold Standar (Tanpa Stratifikasi),Fold 4,0.6305,0.6305,0.8106,0.8451,0.7462,26.71,4507,1127,Churn Val=26.71% | Rec=0.8106 | AUC=0.8451
+2. KFold Standar (Tanpa Stratifikasi),Fold 5,0.6401,0.6401,0.8006,0.8452,0.7513,27.62,4508,1126,Churn Val=27.62% | Rec=0.8006 | AUC=0.8452
+3. GroupKFold (Kohort Paket & Bayar),Fold 1,0.7506,0.7506,0.9846,0.7242,0.624,57.46,4501,1133,Churn Val=57.46% | Rec=0.9846 | AUC=0.7242
+3. GroupKFold (Kohort Paket & Bayar),Fold 2,0.5336,0.5336,0.6111,0.8056,0.7795,20.63,4500,1134,Churn Val=20.63% | Rec=0.6111 | AUC=0.8056
+3. GroupKFold (Kohort Paket & Bayar),Fold 3,0.4649,0.4649,0.5926,0.801,0.8034,14.41,4510,1124,Churn Val=14.41% | Rec=0.5926 | AUC=0.8010
+3. GroupKFold (Kohort Paket & Bayar),Fold 4,0.5266,0.5266,0.5253,0.8406,0.8333,17.65,4512,1122,Churn Val=17.65% | Rec=0.5253 | AUC=0.8406
+3. GroupKFold (Kohort Paket & Bayar),Fold 5,0.5814,0.5814,0.764,0.8377,0.7547,22.3,4513,1121,Churn Val=22.30% | Rec=0.7640 | AUC=0.8377

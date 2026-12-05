@@ -1,0 +1,3 @@
+Kategori,Prediksi Loyal (TN),Prediksi Churn (FP),Prediksi Loyal (FN),Prediksi Churn (TP)
+Aktual Loyal (No),733.0,302.0,,
+Aktual Churn (Yes),,,72.0,302.0

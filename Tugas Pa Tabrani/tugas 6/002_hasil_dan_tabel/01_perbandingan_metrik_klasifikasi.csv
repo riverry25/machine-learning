@@ -1,0 +1,6 @@
+Model,Akurasi,Presisi,Recall,F1,FN,Status
+Dummy Classifier,"73,46%","0,00%","0,00%","0,0000",374,Baseline naif
+KNN (k=5),"76,65%","55,97%","56,42%","0,5619",163,Standar
+KNN (k=9 distance),"76,65%","56,13%","55,08%","0,5560",168,Stabil
+Decision Tree (depth=4),"79,56%","64,43%","51,34%","0,5714",182,Presisi tinggi
+"Decision Tree (depth=5, Balanced)","73,46%","50,00%","80,75%","0,6176",72,REKOMENDASI UTAMA (PUNCAK RECALL)

@@ -1,0 +1,5 @@
+Model Regresi,MAE,RMSE,R2 Score,Keterangan
+Baseline Mean (Tebak $64.76),$26.0328,$30.0938,-0.0003,Tanpa fitur layanan
+Linear Regression (OLS),$0.7893,$1.0513,0.9988,Presisi sangat tinggi
+Ridge Regression (alpha=1.0),$0.7894,$1.0517,0.9988,Stabil terhadap multikolinearitas
+Lasso Regression (alpha=0.01),$0.7902,$1.0523,0.9988,Regularisasi penipisan fitur

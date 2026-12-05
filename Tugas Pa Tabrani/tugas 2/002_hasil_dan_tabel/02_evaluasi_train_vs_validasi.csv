@@ -1,0 +1,6 @@
+Model,Train Acc,Val Acc,Val Recall,Val F1,Diagnosis
+Baseline Dummy (Majority),"73,46%","73,46%","0,00%","0,0000",Underfitting Ekstrem (Abaikan fitur)
+Baseline Heuristik CRM,"74,07%","74,88%","56,15%","0,5426",Underfitting Moderat (Aturan kaku)
+Decision Tree (depth=3),"79,11%","78,71%","44,39%","0,4949",Underfitting Ringan (Pohon dangkal)
+Logistic Regression,"80,51%","80,70%","56,15%","0,6069",Good Fit (Generalisasi stabil)
+Decision Tree Bebas,"99,80%","72,53%","47,86%","0,4805","Overfitting Parah (Gap 27,2%)"

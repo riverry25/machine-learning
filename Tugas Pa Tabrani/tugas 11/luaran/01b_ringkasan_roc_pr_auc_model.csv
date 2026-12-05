@@ -1,0 +1,7 @@
+Model,ROC_AUC_Validasi,PR_AUC_Validasi,Baseline_PR_AUC
+Baseline 1: Dummy Majority (Selalu No),0.5,0.2653,0.2653
+Baseline 2: Heuristik CRM (Bulanan & Tenure<=12),0.678,0.4036,0.2653
+"Decision Tree (max_depth=5, Balanced) [P10]",0.8305,0.6092,0.2653
+Logistic Regression (class_weight='balanced'),0.8483,0.6668,0.2653
+Logistic Regression Utama (Unweighted / Terkalibrasi),0.8481,0.6663,0.2653
+Gradient Boosting Classifier (Pembanding Lanjutan),0.8505,0.6705,0.2653

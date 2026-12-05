@@ -1,0 +1,4 @@
+skenario,threshold,precision,recall,specificity,f1,TP,FP,TN,FN,flag_rate_pct,total_biaya_kesalahan_USD,ROC_AUC_Test,PR_AUC_Test,Brier_Score_Test
+Threshold Operasional Terpilih (0.30),0.3,0.5193,0.754,0.7478,0.615,282,261,774,92,38.54,16260.0,0.842,0.6348,0.138
+Threshold Bawaan (0.50),0.5,0.6572,0.5588,0.8947,0.604,209,109,926,165,22.57,21980.0,0.842,0.6348,0.138
+Threshold Konservatif (0.70),0.7,0.7391,0.1818,0.9768,0.2918,68,24,1011,306,6.53,37200.0,0.842,0.6348,0.138

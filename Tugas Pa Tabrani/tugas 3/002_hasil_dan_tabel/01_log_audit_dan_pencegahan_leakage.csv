@@ -1,0 +1,5 @@
+Aspek,Temuan,Solusi,Leakage Free
+Spasi Kosong TotalCharges,11 baris pada tenure=0,Imputasi median / 0.0 di dalam pipeline,Ya
+Kolom ID Pelanggan,customerID 100% unik,Dihapus dari prediktor X,Ya
+Skala Numerik,tenure (0-72) vs TotalCharges ($8.684),"StandardScaler (mean=0, std=1)",Ya
+Fitur Teks / Kategori,15 fitur kategorikal,"OneHotEncoder(drop='first', handle_unknown='ignore')",Ya
