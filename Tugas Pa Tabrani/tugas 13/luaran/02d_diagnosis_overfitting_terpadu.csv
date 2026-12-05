@@ -1,0 +1,9 @@
+Konfigurasi_Eksperimen,Param,Epoch,Loss_Akhir,Internal_Val_Acc,CV_Train_ROC_AUC,CV_Val_ROC_AUC,Gap_Train_Val,CV_LogLoss,Kategori_Diagnosis,Bukti_Numerik_dan_Alasan
+"A1. Kapasitas Kecil (16,)",513,47,0.403,0.805,0.851,0.8442,0.0068,0.419,1 & 5. Konvergen dengan baik & generalisasi cukup baik,"Loss turun mulus ke 0.4030, Gap rendah (0.0068), & CV Val stabil (0.8442)."
+"A2. Kapasitas Utama (32,)",1025,48,0.3912,0.8144,0.8517,0.8398,0.0119,0.4244,1 & 5. Konvergen dengan baik & generalisasi cukup baik,"Loss turun mulus ke 0.3912, Gap rendah (0.0119), & CV Val stabil (0.8398)."
+"A3. Kapasitas Lebih Besar (64,)",2049,29,0.3952,0.8215,0.858,0.8463,0.0118,0.4167,1 & 5. Konvergen dengan baik & generalisasi cukup baik,"Loss turun mulus ke 0.3952, Gap rendah (0.0118), & CV Val stabil (0.8463)."
+"B2. (32,) Early Stopping = False",1025,300,0.3556,,0.9051,0.8203,0.0848,0.4605,4. Indikasi overfitting berat,CV Train (0.9051) jauh melampaui CV Val (0.8203) dengan Gap=0.0848 & LogLoss=0.4605.
+"B3. Combined Stress Test (128,64), alpha=1e-5, ES=False",12289,150,0.134,,0.9923,0.7753,0.2169,1.018,4. Indikasi overfitting berat,CV Train (0.9923) jauh melampaui CV Val (0.7753) dengan Gap=0.2169 & LogLoss=1.0180.
+LR = 0.01,1025,25,0.3879,0.8109,0.8603,0.842,0.0183,0.4231,1 & 5. Konvergen dengan baik & generalisasi cukup baik,"Loss turun mulus ke 0.3879, Gap rendah (0.0183), & CV Val stabil (0.8420)."
+LR = 0.1,1025,28,0.4254,0.8026,0.8457,0.8394,0.0063,0.4349,"3. Training loss berosilasi (LR besar, tertahan early stopping)",Terdapat 5 lonjakan loss >0.005 & loss akhir (0.4254) > min (0.4169).
+LR = 0.5 (Stress Test),1025,20,0.5959,0.7813,0.7824,0.7769,0.0056,0.4857,2. Learning rate terlalu besar (gagal konvergen optimal),Loss akhir tinggi (0.5959) & CV Val turun ke 0.7769 akibat overshooting.

@@ -1,6 +1,6 @@
-Model,CV_Train_ROC_AUC_Mean5Seed,CV_Val_ROC_AUC_Seed42,CV_Val_ROC_AUC_Mean5Seed,Std_Antar_5Seed,Gap_Train_Val,CV_PR_AUC_Mean5Seed,CV_Brier_Mean5Seed,CV_LogLoss_Mean5Seed,CV_F1_t05_Mean5Seed,CV_Recall_t05_Mean5Seed,Waktu_CV_5Fold_Mean_dtk
-DummyClassifier (Majority),0.5,0.5,0.5,0.0,0.0,0.2654,0.2654,9.5643,0.0,0.0,0.63
-LogisticRegression (Baseline Klasik P11),0.8495,0.8461,0.8461,0.0,0.0034,0.6614,0.1351,0.4167,0.5933,0.5438,0.9
-DecisionTreeClassifier (max_depth=5),0.8502,0.8293,0.8293,1e-05,0.0209,0.6111,0.1417,0.4759,0.5684,0.5258,0.66
-"MLPClassifier (32,) Early Stopping",0.8543,0.8398,0.8431,0.00204,0.0112,0.6558,0.1364,0.4197,0.5886,0.5328,3.49
-GradientBoosting (Tuned P12 Referensi),0.8624,0.8495,0.8495,0.0,0.0129,0.6672,0.1339,0.4129,0.585,0.5124,2.34
+Model,CV_Train_ROC_AUC_Mean5Seed,CV_Val_ROC_AUC_Seed42,CV_Val_ROC_AUC_Mean5Seed,Std_Antar_5Fold_Seed42,Std_Antar_5Seed,Gap_Train_Val,CV_PR_AUC_Mean5Seed,CV_Brier_Mean5Seed,CV_LogLoss_Mean5Seed,CV_F1_t05_Mean5Seed,CV_Recall_t05_Mean5Seed,Waktu_Fit_1Model_Mean_dtk,Waktu_CV_5Fold_Mean_dtk
+DummyClassifier (Majority),0.5,0.5,0.5,0.0,0.0,0.0,0.2654,0.2654,9.5643,0.0,0.0,0.067,1.08
+LogisticRegression (Baseline Klasik P11),0.8495,0.8461,0.8461,0.0125,0.0,0.0034,0.6614,0.1351,0.4167,0.5933,0.5438,0.108,1.52
+DecisionTreeClassifier (max_depth=5),0.8502,0.8293,0.8293,0.0103,1e-05,0.0209,0.6111,0.1417,0.4759,0.5684,0.5258,0.08,1.09
+"MLPClassifier (32,) Early Stopping",0.8543,0.8398,0.8431,0.0077,0.00204,0.0112,0.6558,0.1364,0.4197,0.5886,0.5328,1.059,6.45
+GradientBoosting (Tuned P12 Referensi),0.8624,0.8495,0.8495,0.0132,0.0,0.0129,0.6672,0.1339,0.4129,0.585,0.5124,0.575,2.64

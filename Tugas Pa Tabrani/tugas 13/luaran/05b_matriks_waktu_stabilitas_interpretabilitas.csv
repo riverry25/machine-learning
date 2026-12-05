@@ -1,0 +1,8 @@
+Aspek,Logistic Regression,Decision Tree (depth=5),"MLP (32,) Early Stopping",Gradient Boosting (P12)
+"Waktu fit 1 model (X_dev, detik)",0.108 dtk,0.080 dtk,1.059 dtk,0.575 dtk
+"Waktu 5-fold CV (detik, n_jobs=1)",1.52 dtk,1.09 dtk,6.45 dtk,2.64 dtk
+Waktu inferensi N=1.409 (ms),12.88 ms,11.61 ms,12.29 ms,11.18 ms
+Stabilitas (Std 5-Seed vs Std 5-Fold),Seed=0.00000 (deterministik) | Fold=0.0125,Seed=0.00001 | Fold=0.0103,Seed=0.00204 (stokastik) | Fold=0.0077,Seed=0.00000 (subsample=1.0) | Fold=0.0132
+Interpretabilitas,Tinggi: koefisien beta dan arah hubungan tiap fitur terbaca langsung.,Sangat tinggi: aturan keputusan if-then mudah diaudit tim CRM.,Rendah (black-box): 1025 bobot tersebar antar-neuron.,Sedang: menyediakan feature importance global pada 80 pohon dangkal.
+Risiko Overfitting (Gap CV),Sangat rendah (Gap=0.0034; dibatasi linearitas & L2).,Sedang (Gap=0.0209; ditahan max_depth=5 & leaf=20).,"Terkendali pada (32,) (Gap=0.0112), namun tinggi jika kapasitas dibesarkan.",Rendah-sedang (Gap=0.0129; ditahan max_depth=2).
+Kesesuaian data tabular kecil,"Sangat sesuai: cepat, deterministik, terkalibrasi baik, baseline kuat.","Sesuai untuk aturan cepat/eksplorasi, meski akurasi probabilitas lebih rendah.","Kurang optimal: lebih lambat, sensitif seed, tanpa keunggulan skor bermakna.",Sangat sesuai: skor CV tertinggi & menangkap interaksi non-linear tabular.
