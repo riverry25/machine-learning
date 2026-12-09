@@ -1,4 +1,4 @@
-"""Modul pemuatan, verifikasi checksum, audit kualitas data, dan pembagian dataset."""
+"""Modul pemuatan, validasi checksum kanonis, audit kualitas data, dan pembagian dataset."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from sklearn.model_selection import train_test_split
 
 from src.config import (
     CAT_COLS,
+    EXPECTED_CANONICAL_LF_SHA256,
     IDENTIFIER_COL,
     NUM_COLS,
     RAW_DATA_PATH,
@@ -26,7 +27,7 @@ REQUIRED_COLUMNS: list[str] = [IDENTIFIER_COL, *NUM_COLS, *CAT_COLS, TARGET_COL]
 
 
 def compute_sha256(file_path: Path) -> str:
-    """Menghitung hash SHA-256 berkas lokal untuk verifikasi integritas."""
+    """Menghitung hash SHA-256 biner mentah dari berkas di disk (sensitif CRLF/LF)."""
     digest = hashlib.sha256()
     with file_path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(65536), b""):
@@ -34,36 +35,75 @@ def compute_sha256(file_path: Path) -> str:
     return digest.hexdigest().upper()
 
 
+def compute_canonical_lf_sha256(file_path: Path) -> str:
+    """Menghitung hash SHA-256 setelah normalisasi akhir baris CRLF -> LF (lintas OS)."""
+    raw_bytes = file_path.read_bytes()
+    canonical_bytes = raw_bytes.replace(b"\r\n", b"\n")
+    return hashlib.sha256(canonical_bytes).hexdigest().upper()
+
+
+def validate_dataset_checksum(
+    file_path: Path,
+    expected_canonical_sha256: str = EXPECTED_CANONICAL_LF_SHA256,
+) -> tuple[str, str]:
+    """Memvalidasi checksum kanonis (LF) berkas dataset dan mengembalikan (raw_hash, canonical_hash)."""
+    raw_sha256 = compute_sha256(file_path)
+    canonical_sha256 = compute_canonical_lf_sha256(file_path)
+    if canonical_sha256 != expected_canonical_sha256.upper():
+        raise ValueError(
+            "Validasi checksum SHA-256 kanonis (LF) gagal! "
+            f"Diharapkan={expected_canonical_sha256.upper()}, "
+            f"Aktual_Kanonis={canonical_sha256}, Aktual_Raw={raw_sha256} ({file_path.name})."
+        )
+    return raw_sha256, canonical_sha256
+
+
 def load_raw_dataset(
     raw_path: Path | str = RAW_DATA_PATH,
     allow_download: bool = True,
-) -> tuple[pd.DataFrame, str, str]:
-    """Memuat data mentah read-only tanpa mengubah berkas asli di disk."""
+    verify_checksum: bool = True,
+    expected_canonical_sha256: str = EXPECTED_CANONICAL_LF_SHA256,
+) -> tuple[pd.DataFrame, str, str, str]:
+    """Memuat data mentah read-only, memvalidasi checksum kanonis, tanpa mengubah berkas asli.
+
+    Returns
+    -------
+    tuple[pd.DataFrame, str, str, str]
+        (df_work, source_used, raw_sha256, canonical_lf_sha256)
+    """
     path = Path(raw_path)
     if path.exists():
-        df_raw = pd.read_csv(path)
         source_used = f"local_file ({path.name})"
     elif allow_download:
         path.parent.mkdir(parents=True, exist_ok=True)
         with urllib.request.urlopen(URL_IBM_GITHUB) as resp:
             path.write_bytes(resp.read())
-        df_raw = pd.read_csv(path)
         source_used = f"downloaded_raw_bytes_from_ibm_github ({URL_IBM_GITHUB})"
     else:
-        raise FileNotFoundError(f"Dataset mentah tidak ditemukan di: {path}")
+        raise FileNotFoundError(
+            f"Dataset mentah tidak ditemukan di: {path}. "
+            "Lihat DATA_PROVENANCE_DAN_LISENSI.md atau jalankan `python src/run_end_to_end.py`."
+        )
 
+    if verify_checksum:
+        raw_sha256, canonical_sha256 = validate_dataset_checksum(
+            path, expected_canonical_sha256=expected_canonical_sha256
+        )
+    else:
+        raw_sha256 = compute_sha256(path)
+        canonical_sha256 = compute_canonical_lf_sha256(path)
+
+    df_raw = pd.read_csv(path)
     missing_cols = [col for col in REQUIRED_COLUMNS if col not in df_raw.columns]
     if missing_cols:
         raise ValueError(f"Kolom wajib tidak ditemukan pada dataset: {missing_cols}")
-
-    sha256_hash = compute_sha256(path)
 
     df_work = df_raw.copy()
     df_work["TotalCharges"] = pd.to_numeric(
         df_work["TotalCharges"].astype(str).str.strip(),
         errors="coerce",
     )
-    return df_work, source_used, sha256_hash
+    return df_work, source_used, raw_sha256, canonical_sha256
 
 
 def split_dataset(
@@ -142,7 +182,6 @@ def audit_dataset_quality(
         sum(row in dev_tuples for row in X_test_final.itertuples(index=False, name=None))
     )
 
-    # Audit outlier IQR pada fitur kontinu (tenure, MonthlyCharges, TotalCharges)
     outlier_notes: list[str] = []
     total_iqr_outliers = 0
     for col in ["tenure", "MonthlyCharges", "TotalCharges"]:
@@ -176,7 +215,7 @@ def audit_dataset_quality(
         {
             "Aspek_Audit": "Duplikasi profil fitur + label (tanpa customerID)",
             "Hasil": str(feat_label_dups),
-            "Catatan": "Kombinasi fitur + label berulang pada pelanggan berprofil identik.",
+            "Catatan": "Kombinasi fitur + label berulang pada akun berprofil identik.",
         },
         {
             "Aspek_Audit": "Duplikasi profil fitur (mengabaikan label)",

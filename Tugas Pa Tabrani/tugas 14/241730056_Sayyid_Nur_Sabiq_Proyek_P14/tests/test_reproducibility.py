@@ -26,7 +26,7 @@ def test_relative_paths_and_directories_valid() -> None:
 
 
 def test_split_determinism_same_seed() -> None:
-    df_work, _, _ = load_raw_dataset(RAW_DATA_PATH, allow_download=False)
+    df_work, _, _, _ = load_raw_dataset(RAW_DATA_PATH, allow_download=False, verify_checksum=True)
     _, _, X_dev_1, X_test_1, y_dev_1, y_test_1 = split_dataset(df_work, seed=SEED)
     _, _, X_dev_2, X_test_2, y_dev_2, y_test_2 = split_dataset(df_work, seed=SEED)
 

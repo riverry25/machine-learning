@@ -1,4 +1,4 @@
-"""Modul seleksi threshold tanpa kebocoran data dan simulasi biaya asimetris CRM."""
+"""Modul seleksi threshold pada rentang penuh [0.00, 1.00] dan simulasi biaya asimetris."""
 
 from __future__ import annotations
 
@@ -18,12 +18,25 @@ from src.config import (
 
 @dataclass(frozen=True)
 class ThresholdSelectionResult:
-    """Hasil seleksi threshold berbasis prediksi OOF pada data outer-training."""
+    """Hasil seleksi threshold berbasis internal calibration split di dalam outer-training."""
 
     selected_threshold: float
     rule_used: str
-    train_flag_rate_pct: float
-    train_expected_cost_usd: float
+    cal_flag_rate_pct: float
+    cal_expected_cost_usd: float
+
+
+def build_candidate_thresholds(
+    y_prob: np.ndarray | None = None,
+    grid: tuple[float, float, float] = THRESHOLD_GRID,
+) -> np.ndarray:
+    """Membangun kandidat threshold pada rentang penuh [0.00, 1.00] (plus nilai unik opsional)."""
+    start, stop, step = grid
+    base = np.round(np.arange(start, stop + step / 2.0, step), 2)
+    if y_prob is not None:
+        uniq = np.unique(np.clip(np.round(np.asarray(y_prob, dtype=float), 4), 0.0, 1.0))
+        return np.unique(np.concatenate([base, uniq]))
+    return base
 
 
 def compute_threshold_sweep(
@@ -33,10 +46,9 @@ def compute_threshold_sweep(
     cost_fp: float = SIMULATION_COST_FP_USD,
     cost_fn: float = SIMULATION_COST_FN_USD,
 ) -> pd.DataFrame:
-    """Menghitung metrik simulasi biaya & flag rate secara vektorisasi untuk grid threshold."""
+    """Menghitung metrik simulasi biaya & flag rate secara vektorisasi pada rentang threshold."""
     if thresholds is None:
-        start, stop, step = THRESHOLD_GRID
-        thresholds = np.round(np.arange(start, stop + step / 2.0, step), 2)
+        thresholds = build_candidate_thresholds(y_prob=None, grid=THRESHOLD_GRID)
 
     y_t = np.asarray(y_true, dtype=int)
     y_p = np.asarray(y_prob, dtype=float)
@@ -69,32 +81,35 @@ def compute_threshold_sweep(
                 "F1": f1,
                 "Flag_Rate_Pct": flag_rate_pct,
                 "Expected_Cost_USD": expected_cost,
-                "Within_CRM_Capacity": bool(flag_rate_pct <= CRM_CAPACITY_MAX_PCT),
+                "Within_Simulated_Cap": bool(flag_rate_pct <= CRM_CAPACITY_MAX_PCT),
             }
         )
 
     return pd.DataFrame(rows)
 
 
-def select_threshold_from_outer_train_oof(
-    y_outer_train: np.ndarray,
-    oof_train_probs: np.ndarray,
+def select_threshold_from_calibration_split(
+    y_cal: np.ndarray,
+    cal_probs: np.ndarray,
     max_capacity_pct: float = CRM_CAPACITY_MAX_PCT,
     cost_fp: float = SIMULATION_COST_FP_USD,
     cost_fn: float = SIMULATION_COST_FN_USD,
 ) -> ThresholdSelectionResult:
-    """Memilih threshold optimal hanya dari prediksi OOF outer-training (tanpa melihat outer-val).
+    """Memilih threshold pada internal calibration split (tidak disentuh tuning maupun outer-val).
 
-    Aturan seleksi:
+    Aturan seleksi pada rentang penuh [0.00, 1.00]:
     1. Pilih kandidat threshold dengan flag_rate <= max_capacity_pct (40%) yang
-       menghasilkan expected simulation cost terendah. Jika seri, pilih recall tertinggi
-       lalu threshold terbesar agar tidak boros kuota.
-    2. Fallback jika tidak ada threshold yang memenuhi <= 40%: pilih threshold dengan
-       flag_rate terendah (pelanggaran kapasitas paling kecil), kemudian biaya terendah.
+       menghasilkan simulasi expected cost terendah; tie-breaker: recall tertinggi,
+       lalu threshold tertinggi.
+    2. Fallback bila tidak ada threshold dalam [0.00, 1.00] yang mencapai <= max_capacity_pct:
+       pilih threshold dengan flag_rate minimum yang dapat dicapai, lalu biaya terendah,
+       lalu threshold tertinggi.
     """
+    thresholds = build_candidate_thresholds(y_prob=None, grid=THRESHOLD_GRID)
     sweep_df = compute_threshold_sweep(
-        y_true=y_outer_train,
-        y_prob=oof_train_probs,
+        y_true=y_cal,
+        y_prob=cal_probs,
+        thresholds=thresholds,
         cost_fp=cost_fp,
         cost_fn=cost_fn,
     )
@@ -106,18 +121,18 @@ def select_threshold_from_outer_train_oof(
             ascending=[True, False, False],
         )
         chosen = feasible.iloc[0]
-        rule_used = f"min_cost_within_capacity_{max_capacity_pct:.0f}pct"
+        rule_used = f"min_sim_cost_within_cap_{max_capacity_pct:.0f}pct"
     else:
         fallback = sweep_df.sort_values(
             by=["Flag_Rate_Pct", "Expected_Cost_USD", "Threshold"],
             ascending=[True, True, False],
         )
         chosen = fallback.iloc[0]
-        rule_used = "fallback_min_flag_rate_exceeding_capacity"
+        rule_used = "fallback_min_achievable_flag_rate"
 
     return ThresholdSelectionResult(
         selected_threshold=round(float(chosen["Threshold"]), 2),
         rule_used=rule_used,
-        train_flag_rate_pct=round(float(chosen["Flag_Rate_Pct"]), 2),
-        train_expected_cost_usd=round(float(chosen["Expected_Cost_USD"]), 2),
+        cal_flag_rate_pct=round(float(chosen["Flag_Rate_Pct"]), 2),
+        cal_expected_cost_usd=round(float(chosen["Expected_Cost_USD"]), 2),
     )

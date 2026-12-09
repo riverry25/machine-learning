@@ -1,5 +1,6 @@
 {
-  "project_name": "Klasifikasi Status Telco Customer Churn Berbasis Dataset Snapshot",
+  "project_name": "Klasifikasi Status Historis Telco Customer Churn pada Dataset Snapshot",
+  "intended_use": "Eksperimen akademik klasifikasi status historis pada dataset snapshot dan simulasi sensitivitas kebijakan threshold biaya asimetris (bukan alat retensi prospektif).",
   "course": "Machine Learning (Pertemuan 14 - UAS)",
   "student": {
     "name": "Sayyid Nur Sabiq",
@@ -7,6 +8,10 @@
     "class": "5 INF B"
   },
   "random_state": 42,
+  "dataset_verification": {
+    "expected_canonical_lf_sha256": "16320C9C1EC72448DB59AA0A26A0B95401046BEF5D02FD3AEB906448E3055E91",
+    "checksum_enforced_on_load": true
+  },
   "split": {
     "method": "stratified_train_test_split",
     "test_size": 0.2,
@@ -15,6 +20,7 @@
   "nested_cv": {
     "outer_folds": 5,
     "inner_folds": 3,
+    "threshold_selection_split_fraction_of_outer_train": 0.2,
     "shuffle": true,
     "scoring_primary": "roc_auc",
     "tuning_candidates_per_tunable_model": 12
@@ -22,13 +28,13 @@
   "simulation_assumptions": {
     "cost_fp_usd": 20.0,
     "cost_fn_usd": 120.0,
-    "crm_capacity_max_pct": 40.0,
+    "simulated_flag_rate_cap_pct": 40.0,
     "threshold_default": 0.5,
     "threshold_historical_reference_p11": 0.3,
-    "threshold_sweep_min": 0.1,
-    "threshold_sweep_max": 0.8,
+    "threshold_sweep_min": 0.0,
+    "threshold_sweep_max": 1.0,
     "threshold_sweep_step": 0.01,
-    "note": "Simulation assumptions only; not verified corporate financial data."
+    "note": "Simulasi akademik untuk mempelajari dampak bobot biaya asimetris dan batas proporsi flag; bukan bukti operasional retensi atau penghematan finansial nyata."
   },
   "features": {
     "identifier_dropped": "customerID",

@@ -1,5 +1,6 @@
 # Kebutuhan Lingkungan Proyek End-to-End Pertemuan 14 (Telco Customer Churn)
-# Diuji penuh pada Python 3.14.5 (minimum kompatibel Python >= 3.10)
+# Minimum kompatibel Python >= 3.11 (disyaratkan oleh numpy 2.4.4, pandas 3.0.6, scikit-learn 1.9.1)
+# Diuji pada lingkungan Python 3.14.5
 numpy==2.4.4
 pandas==3.0.6
 scikit-learn==1.9.1

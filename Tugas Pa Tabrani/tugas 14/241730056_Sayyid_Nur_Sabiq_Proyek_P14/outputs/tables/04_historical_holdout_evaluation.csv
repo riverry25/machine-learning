@@ -1,16 +1,16 @@
 Model,Evaluation_Scope,Threshold_Mode,Threshold,ROC_AUC,PR_AUC,Brier_Score,Log_Loss,ECE_10Bin,F1_Score,Recall,Precision,Flag_Rate_Pct,Expected_Sim_Cost_USD
 DummyClassifier (Baseline Majority),Historical Holdout Evaluation (P11-P13),Default (t=0.50),0.5,0.5,0.2654,0.2654,9.1679,0.2654,0.0,0.0,0.0,0.0,44880.0
-DummyClassifier (Baseline Majority),Historical Holdout Evaluation (P11-P13),Selected from X_dev OOF,0.8,0.5,0.2654,0.2654,9.1679,0.2654,0.0,0.0,0.0,0.0,44880.0
+DummyClassifier (Baseline Majority),Historical Holdout Evaluation (P11-P13),Selected from X_dev Cal-Split,1.0,0.5,0.2654,0.2654,9.1679,0.2654,0.0,0.0,0.0,0.0,44880.0
 DummyClassifier (Baseline Majority),Historical Holdout Evaluation (P11-P13),Historical Ref (t=0.30),0.3,0.5,0.2654,0.2654,9.1679,0.2654,0.0,0.0,0.0,0.0,44880.0
 LogisticRegression,Historical Holdout Evaluation (P11-P13),Default (t=0.50),0.5,0.8407,0.6267,0.1388,0.4219,0.0272,0.5933,0.5481,0.6467,22.5,22520.0
-LogisticRegression,Historical Holdout Evaluation (P11-P13),Selected from X_dev OOF,0.28,0.8407,0.6267,0.1388,0.4219,0.0272,0.6175,0.7727,0.5142,39.89,15660.0
+LogisticRegression,Historical Holdout Evaluation (P11-P13),Selected from X_dev Cal-Split,0.28,0.8407,0.6267,0.1388,0.4219,0.0272,0.6175,0.7727,0.5142,39.89,15660.0
 LogisticRegression,Historical Holdout Evaluation (P11-P13),Historical Ref (t=0.30),0.3,0.8407,0.6267,0.1388,0.4219,0.0272,0.6114,0.7487,0.5166,38.47,16520.0
-DecisionTreeClassifier,Historical Holdout Evaluation (P11-P13),Default (t=0.50),0.5,0.8234,0.6061,0.1428,0.4568,0.0264,0.5793,0.5374,0.6281,22.71,23140.0
-DecisionTreeClassifier,Historical Holdout Evaluation (P11-P13),Selected from X_dev OOF,0.3,0.8234,0.6061,0.1428,0.4568,0.0264,0.5979,0.7513,0.4965,40.17,16860.0
-DecisionTreeClassifier,Historical Holdout Evaluation (P11-P13),Historical Ref (t=0.30),0.3,0.8234,0.6061,0.1428,0.4568,0.0264,0.5979,0.7513,0.4965,40.17,16860.0
-MLPClassifier (Early Stopping),Historical Holdout Evaluation (P11-P13),Default (t=0.50),0.5,0.8412,0.6359,0.1382,0.4207,0.0161,0.5843,0.5374,0.6401,22.29,23020.0
-MLPClassifier (Early Stopping),Historical Holdout Evaluation (P11-P13),Selected from X_dev OOF,0.27,0.8412,0.6359,0.1382,0.4207,0.0161,0.6205,0.7781,0.516,40.03,15420.0
-MLPClassifier (Early Stopping),Historical Holdout Evaluation (P11-P13),Historical Ref (t=0.30),0.3,0.8412,0.6359,0.1382,0.4207,0.0161,0.6178,0.7433,0.5285,37.33,16480.0
-GradientBoostingClassifier,Historical Holdout Evaluation (P11-P13),Default (t=0.50),0.5,0.8454,0.6607,0.1361,0.4177,0.0274,0.554,0.4733,0.6679,18.81,25400.0
-GradientBoostingClassifier,Historical Holdout Evaluation (P11-P13),Selected from X_dev OOF,0.29,0.8454,0.6607,0.1361,0.4177,0.0274,0.6228,0.7727,0.5217,39.32,15500.0
-GradientBoostingClassifier,Historical Holdout Evaluation (P11-P13),Historical Ref (t=0.30),0.3,0.8454,0.6607,0.1361,0.4177,0.0274,0.6201,0.7594,0.524,38.47,15960.0
+DecisionTreeClassifier,Historical Holdout Evaluation (P11-P13),Default (t=0.50),0.5,0.8285,0.6178,0.1421,0.4779,0.0355,0.5591,0.4866,0.657,19.66,24940.0
+DecisionTreeClassifier,Historical Holdout Evaluation (P11-P13),Selected from X_dev Cal-Split,0.27,0.8285,0.6178,0.1421,0.4779,0.0355,0.607,0.7701,0.5009,40.81,16060.0
+DecisionTreeClassifier,Historical Holdout Evaluation (P11-P13),Historical Ref (t=0.30),0.3,0.8285,0.6178,0.1421,0.4779,0.0355,0.5996,0.7487,0.5,39.74,16880.0
+MLPClassifier (Early Stopping),Historical Holdout Evaluation (P11-P13),Default (t=0.50),0.5,0.8421,0.6375,0.1376,0.4193,0.0202,0.5588,0.4893,0.6512,19.94,24880.0
+MLPClassifier (Early Stopping),Historical Holdout Evaluation (P11-P13),Selected from X_dev Cal-Split,0.3,0.8421,0.6375,0.1376,0.4193,0.0202,0.6145,0.7353,0.5278,36.98,16800.0
+MLPClassifier (Early Stopping),Historical Holdout Evaluation (P11-P13),Historical Ref (t=0.30),0.3,0.8421,0.6375,0.1376,0.4193,0.0202,0.6145,0.7353,0.5278,36.98,16800.0
+GradientBoostingClassifier,Historical Holdout Evaluation (P11-P13),Default (t=0.50),0.5,0.8455,0.6578,0.1361,0.4163,0.014,0.5566,0.4866,0.65,19.87,25000.0
+GradientBoostingClassifier,Historical Holdout Evaluation (P11-P13),Selected from X_dev Cal-Split,0.26,0.8455,0.6578,0.1361,0.4163,0.014,0.6231,0.8021,0.5093,41.8,14660.0
+GradientBoostingClassifier,Historical Holdout Evaluation (P11-P13),Historical Ref (t=0.30),0.3,0.8455,0.6578,0.1361,0.4163,0.014,0.6235,0.7727,0.5226,39.25,15480.0

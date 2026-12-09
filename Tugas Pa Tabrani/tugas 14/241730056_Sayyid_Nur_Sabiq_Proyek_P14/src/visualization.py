@@ -21,7 +21,6 @@ from sklearn.metrics import (
 from src.config import CRM_CAPACITY_MAX_PCT, SIMULATION_COST_FN_USD, SIMULATION_COST_FP_USD
 from src.evaluation import compute_ece
 
-# Palet warna akademik bersih & ramah buta warna
 PALETTE: dict[str, str] = {
     "DummyClassifier (Baseline Majority)": "#7f7f7f",
     "LogisticRegression": "#1f77b4",
@@ -44,6 +43,9 @@ def generate_all_figures(
     subgroup_df: pd.DataFrame,
     concrete_cases_df: pd.DataFrame,
     selected_threshold_median: float,
+    actual_perfold_mean_threshold: float,
+    actual_perfold_total_cost_usd: float,
+    actual_perfold_flag_rate_pct: float,
 ) -> list[str]:
     """Menghasilkan seluruh 10 gambar ilmiah beresolusi 180 DPI dari hasil eksperimen aktual."""
     figs_dir.mkdir(parents=True, exist_ok=True)
@@ -103,11 +105,11 @@ def generate_all_figures(
     plt.close(fig)
     generated_files.append(out2.name)
 
-    # 3. Perbandingan Nested CV (ROC-AUC & Waktu Komputasi)
+    # 3. Perbandingan Nested CV (ROC-AUC & Total Selection/Training Time per Outer Fold)
     active_df = summary_df[~summary_df["Model"].str.contains("Dummy")].copy()
     short_lbls = [m.replace(" (Early Stopping)", "\n(EarlyStop)").replace("Classifier", "") for m in active_df["Model"]]
     x_pos = np.arange(len(active_df))
-    fig, axes = plt.subplots(1, 2, figsize=(14.5, 5.0))
+    fig, axes = plt.subplots(1, 2, figsize=(14.8, 5.0))
     axes[0].errorbar(
         x_pos,
         active_df["ROC-AUC Mean"],
@@ -130,14 +132,24 @@ def generate_all_figures(
     axes[0].legend(loc="lower right", fontsize=8.5)
 
     bar_cols = [PALETTE.get(m, "#1f77b4") for m in active_df["Model"]]
-    bars3 = axes[1].bar(x_pos, active_df["Fit Time"], color=bar_cols, edgecolor="black", alpha=0.88)
-    for bar, ft in zip(bars3, active_df["Fit Time"]):
-        axes[1].text(bar.get_x() + bar.get_width() / 2.0, ft + max(active_df["Fit Time"]) * 0.02, f"{ft:.2f} s", ha="center", va="bottom", fontsize=8.8, fontweight="bold")
+    sel_times = active_df["Total Selection/Training Time (s/fold)"]
+    refit_times = active_df["Final Refit Time (s/fold)"]
+    bars3 = axes[1].bar(x_pos, sel_times, color=bar_cols, edgecolor="black", alpha=0.88)
+    for bar, st, rt in zip(bars3, sel_times, refit_times):
+        axes[1].text(
+            bar.get_x() + bar.get_width() / 2.0,
+            st + max(sel_times) * 0.02,
+            f"Sel+Tr={st:.2f}s\nRefit={rt:.3f}s",
+            ha="center",
+            va="bottom",
+            fontsize=8.3,
+            fontweight="bold",
+        )
     axes[1].set_xticks(x_pos)
     axes[1].set_xticklabels(short_lbls, fontsize=9)
-    axes[1].set_ylim(0, max(active_df["Fit Time"]) * 1.22)
-    axes[1].set_ylabel("Rata-rata Waktu Tuning+Fit per Outer Fold (detik)")
-    axes[1].set_title("Panel B: Biaya Waktu Komputasi Nested CV (12 Kandidat/Model)", fontweight="bold")
+    axes[1].set_ylim(0, max(sel_times) * 1.28)
+    axes[1].set_ylabel("Total Selection/Training Time per Outer Fold (detik)")
+    axes[1].set_title("Panel B: Beban Waktu Seleksi + Pelatihan (12 Kandidat/Model)", fontweight="bold")
     axes[1].grid(axis="y", alpha=0.25)
     fig.suptitle(f"Evaluasi Utama Nested CV (5 Outer x 3 Inner) pada X_dev (N = {len(y_dev):,})", fontweight="bold", y=1.02)
     plt.tight_layout()
@@ -185,7 +197,7 @@ def generate_all_figures(
     plt.close(fig)
     generated_files.append(out5.name)
 
-    # 6. Calibration / Reliability Curve (Probabilitas Mentah, Tanpa Klaim Dikalibrasi)
+    # 6. Calibration / Reliability Curve (Probabilitas Mentah)
     fig, ax = plt.subplots(figsize=(7.2, 5.6))
     ax.plot([0, 1], [0, 1], "k:", lw=1.4, label="Garis Kalibrasi Ideal")
     for key, probs in oof_probs_by_model.items():
@@ -207,22 +219,27 @@ def generate_all_figures(
     plt.close(fig)
     generated_files.append(out6.name)
 
-    # 7. Confusion Matrix Model Terbaik pada Threshold Seleksi OOF Outer-Train
+    # 7. Confusion Matrix (membedakan jelas t=0.50 vs kebijakan per-fold aktual)
     best_name = model_names_by_key[best_model_key]
     best_probs = oof_probs_by_model[best_model_key]
     cm_def = confusion_matrix(y_dev, (best_probs >= 0.50).astype(int), labels=[0, 1])
     cm_sel = confusion_matrix(y_dev, best_oof_preds_selected, labels=[0, 1])
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6))
+    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.7))
     for ax_cm, cm_val, sub_t in [
-        (axes[0], cm_def, "Threshold Default (t = 0.50)"),
-        (axes[1], cm_sel, f"Threshold Seleksi OOF Outer-Train (median t = {selected_threshold_median:.2f})"),
+        (axes[0], cm_def, "Threshold Global Default (t = 0.50)"),
+        (
+            axes[1],
+            cm_sel,
+            f"Kebijakan Threshold Per-Fold Aktual\n(t_k berbeda tiap fold; ringkasan median = {selected_threshold_median:.2f})",
+        ),
     ]:
         ax_cm.imshow(cm_val, cmap="Blues", aspect="auto")
         ax_cm.set_xticks([0, 1])
         ax_cm.set_yticks([0, 1])
         ax_cm.set_xticklabels(["Pred: No", "Pred: Yes"])
+        ax_cm.set_yticks([0, 1])
         ax_cm.set_yticklabels(["Aktual: No", "Aktual: Yes"])
-        ax_cm.set_title(sub_t, fontweight="bold", fontsize=10.5)
+        ax_cm.set_title(sub_t, fontweight="bold", fontsize=10.0)
         thresh_c = cm_val.max() / 2.0
         for r in range(2):
             for c in range(2):
@@ -238,33 +255,64 @@ def generate_all_figures(
     plt.close(fig)
     generated_files.append(out7.name)
 
-    # 8. Threshold-Cost Analysis & Flag Rate vs Threshold
-    fig, axes = plt.subplots(1, 2, figsize=(14.5, 5.0))
-    axes[0].plot(sweep_best_oof_df["Threshold"], sweep_best_oof_df["Expected_Cost_USD"], color="#1f77b4", lw=2.2, label="Simulasi Biaya Total (USD)")
-    axes[0].axvline(selected_threshold_median, color="#2ca02c", linestyle="--", lw=1.8, label=f"Median t Terpilih OOF ({selected_threshold_median:.2f})")
-    axes[0].axvline(0.50, color="#7f7f7f", linestyle=":", lw=1.5, label="Default (t = 0.50)")
-    axes[0].set_xlabel("Threshold Probabilitas")
+    # 8. Threshold-Cost Analysis: memisahkan jelas kurva sweep global pooled vs titik realisasi per-fold
+    fig, axes = plt.subplots(1, 2, figsize=(14.8, 5.2))
+    axes[0].plot(
+        sweep_best_oof_df["Threshold"],
+        sweep_best_oof_df["Expected_Cost_USD"],
+        color="#1f77b4",
+        lw=2.1,
+        label="Sweep Threshold Global (Pooled OOF)",
+    )
+    axes[0].scatter(
+        [actual_perfold_mean_threshold],
+        [actual_perfold_total_cost_usd],
+        color="#d62728",
+        marker="*",
+        s=190,
+        zorder=5,
+        label=f"Realisasi Kebijakan Per-Fold Aktual (mean t={actual_perfold_mean_threshold:.2f}, ${actual_perfold_total_cost_usd:,.0f})",
+    )
+    axes[0].axvline(selected_threshold_median, color="#2ca02c", linestyle="--", lw=1.4, label=f"Ringkasan Visual Median t_k ({selected_threshold_median:.2f})")
+    axes[0].axvline(0.50, color="#7f7f7f", linestyle=":", lw=1.4, label="Default Global (t = 0.50)")
+    axes[0].set_xlabel("Threshold Probabilitas [0.00 - 1.00]")
     axes[0].set_ylabel(f"Simulasi Expected Cost (USD; FP=${SIMULATION_COST_FP_USD:.0f}, FN=${SIMULATION_COST_FN_USD:.0f})")
-    axes[0].set_title(f"Panel A: Kurva Simulasi Biaya vs Threshold ({best_name})", fontweight="bold")
+    axes[0].set_title(f"Panel A: Kurva Sweep Global vs Realisasi Per-Fold ({best_name})", fontweight="bold")
     axes[0].grid(alpha=0.25)
-    axes[0].legend(loc="upper right", fontsize=8.3)
+    axes[0].legend(loc="upper left", fontsize=7.9)
 
-    axes[1].plot(sweep_best_oof_df["Threshold"], sweep_best_oof_df["Flag_Rate_Pct"], color="#ff7f0e", lw=2.2, label="Flag Rate (% Pelanggan Ditandai)")
-    axes[1].axhline(CRM_CAPACITY_MAX_PCT, color="#d62728", linestyle="--", lw=1.8, label=f"Batas Kapasitas CRM ({CRM_CAPACITY_MAX_PCT:.0f}%)")
-    axes[1].axvline(selected_threshold_median, color="#2ca02c", linestyle="--", lw=1.5, label=f"Median t Terpilih ({selected_threshold_median:.2f})")
-    axes[1].set_xlabel("Threshold Probabilitas")
+    axes[1].plot(
+        sweep_best_oof_df["Threshold"],
+        sweep_best_oof_df["Flag_Rate_Pct"],
+        color="#ff7f0e",
+        lw=2.1,
+        label="Flag Rate Sweep Global (Pooled OOF)",
+    )
+    axes[1].scatter(
+        [actual_perfold_mean_threshold],
+        [actual_perfold_flag_rate_pct],
+        color="#d62728",
+        marker="*",
+        s=190,
+        zorder=5,
+        label=f"Realisasi Per-Fold Aktual (Flag={actual_perfold_flag_rate_pct:.2f}%)",
+    )
+    axes[1].axhline(CRM_CAPACITY_MAX_PCT, color="#d62728", linestyle="--", lw=1.5, label=f"Batas Simulasi Proporsi Flag ({CRM_CAPACITY_MAX_PCT:.0f}%)")
+    axes[1].axvline(selected_threshold_median, color="#2ca02c", linestyle="--", lw=1.4, label=f"Ringkasan Visual Median t_k ({selected_threshold_median:.2f})")
+    axes[1].set_xlabel("Threshold Probabilitas [0.00 - 1.00]")
     axes[1].set_ylabel("Flag Rate (%)")
-    axes[1].set_title("Panel B: Flag Rate vs Threshold & Batas Kapasitas CRM", fontweight="bold")
+    axes[1].set_title("Panel B: Flag Rate Sweep Global vs Realisasi Kebijakan Per-Fold", fontweight="bold")
     axes[1].grid(alpha=0.25)
-    axes[1].legend(loc="upper right", fontsize=8.3)
-    fig.suptitle(f"Analisis Sensitivitas Threshold dan Kapasitas CRM pada OOF Nested CV (N = {len(y_dev):,})", fontweight="bold", y=1.02)
+    axes[1].legend(loc="upper right", fontsize=7.9)
+    fig.suptitle(f"Simulasi Kebijakan Threshold Biaya Asimetris pada OOF Nested CV (N = {len(y_dev):,})", fontweight="bold", y=1.02)
+    fig.text(0.5, -0.02, "Catatan: Garis kurva memakai satu threshold global pada pooled OOF; tanda bintang menunjukkan realisasi aktual kebijakan threshold spesifik per fold (Tabel 05b).", ha="center", fontsize=8.1, color="#555555")
     plt.tight_layout()
     out8 = figs_dir / "08_threshold_cost_analysis.png"
     plt.savefig(out8, dpi=180, bbox_inches="tight")
     plt.close(fig)
     generated_files.append(out8.name)
 
-    # 9. Subgroup Performance (Recall, Precision, FPR per Segmen)
+    # 9. Subgroup Performance
     seg_plot = subgroup_df.iloc[::-1].copy()
     y_s = np.arange(len(seg_plot))
     fig, ax = plt.subplots(figsize=(10.5, 5.4))
@@ -274,8 +322,8 @@ def generate_all_figures(
     ax.set_yticks(y_s)
     ax.set_yticklabels([f"{s} (n={n}, pos={p})" for s, n, p in zip(seg_plot["Segmen"], seg_plot["Jumlah_Sampel"], seg_plot["Jumlah_Churn"])], fontsize=8.8)
     ax.set_xlim(0, 108)
-    ax.set_xlabel("Persentase (%) pada Prediksi OOF Nested CV")
-    ax.set_title(f"Performa Subgrup {best_name} (Threshold Seleksi OOF, N = {len(y_dev):,})", fontweight="bold")
+    ax.set_xlabel("Persentase (%) pada Prediksi OOF Nested CV (Kebijakan Threshold Per-Fold)")
+    ax.set_title(f"Performa Subgrup {best_name} (N = {len(y_dev):,})", fontweight="bold")
     ax.grid(axis="x", alpha=0.25)
     ax.legend(loc="lower right", fontsize=8.6)
     plt.tight_layout()
@@ -284,18 +332,18 @@ def generate_all_figures(
     plt.close(fig)
     generated_files.append(out9.name)
 
-    # 10. Error Analysis (Distribusi Probabilitas & Kasus Konkret)
+    # 10. Error Analysis
     fig, axes = plt.subplots(1, 2, figsize=(14.0, 4.9))
     probs_neg = best_probs[y_dev == 0]
     probs_pos = best_probs[y_dev == 1]
     axes[0].hist(probs_neg, bins=25, alpha=0.65, color="#4c78a8", density=True, label="Aktual: No Churn")
     axes[0].hist(probs_pos, bins=25, alpha=0.65, color="#e45756", density=True, label="Aktual: Churn")
-    axes[0].axvline(selected_threshold_median, color="#2ca02c", linestyle="--", lw=1.8, label=f"Median t Terpilih ({selected_threshold_median:.2f})")
+    axes[0].axvline(selected_threshold_median, color="#2ca02c", linestyle="--", lw=1.8, label=f"Ringkasan Visual Median t_k ({selected_threshold_median:.2f})")
     axes[0].set_xlabel("Probabilitas Prediksi OOF")
     axes[0].set_ylabel("Densitas")
     axes[0].set_title("Panel A: Sebaran Skor Probabilitas Kelas Aktual vs Prediksi", fontweight="bold")
     axes[0].grid(alpha=0.25)
-    axes[0].legend(fontsize=8.3)
+    axes[0].legend(fontsize=8.2)
 
     miss_seg = subgroup_df.sort_values(by="Miss_Rate", ascending=True)
     bars_e = axes[1].barh(miss_seg["Segmen"], miss_seg["Miss_Rate"] * 100.0, color="#e45756", edgecolor="black", alpha=0.85)

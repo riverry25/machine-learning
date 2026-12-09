@@ -1,25 +1,35 @@
-﻿============================= test session starts =============================
-platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Fadli\AppData\Local\Programs\Python\Python314\python.exe
-cachedir: .pytest_cache
-rootdir: C:\fadli\smt5\sabiq\machine-learning\Tugas Pa Tabrani\tugas 14\241730056_Sayyid_Nur_Sabiq_Proyek_P14
-plugins: platformdirs-4.14.8, anyio-4.15.1
-collecting ... collected 10 items
+=== FINAL AUTOMATED TEST REPORT (PATH SANITIZED FOR PORTABILITY) ===
+OS: Windows (AMD64)
+Python: 3.14.5 | pytest: 9.2.0
+Packages: numpy=2.4.4, pandas=3.0.6, scikit-learn=1.9.1, scipy=1.17.1
+Exit Code: 0
+====================================================================
 
-tests/test_data_validation.py::test_raw_dataset_exists_and_columns_valid PASSED [ 10%]
-tests/test_data_validation.py::test_missing_values_and_valid_target_labels PASSED [ 20%]
-tests/test_data_validation.py::test_identifier_excluded_from_model_features PASSED [ 30%]
-tests/test_evaluation.py::test_metrics_cost_and_flag_rate_exactness PASSED [ 40%]
-tests/test_evaluation.py::test_threshold_selection_respects_capacity_and_fallback PASSED [ 50%]
-tests/test_pipeline.py::test_all_pipelines_fit_and_predict_valid_probabilities PASSED [ 60%]
-tests/test_pipeline.py::test_outer_cv_folds_disjoint_and_consistent PASSED [ 70%]
-tests/test_preprocessing.py::test_preprocessor_is_unfitted_before_split_and_handles_missing_and_unseen PASSED [ 80%]
-tests/test_reproducibility.py::test_relative_paths_and_directories_valid PASSED [ 90%]
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- <PYTHON_EXE>
+cachedir: .pytest_cache
+rootdir: <PROJECT_ROOT>
+plugins: platformdirs-4.14.8, anyio-4.15.1
+collecting ... collected 13 items
+
+tests/test_data_validation.py::test_raw_dataset_exists_and_columns_valid PASSED [  7%]
+tests/test_data_validation.py::test_checksum_validation_rejects_tampered_file PASSED [ 15%]
+tests/test_data_validation.py::test_canonical_lf_checksum_handles_crlf_and_lf PASSED [ 23%]
+tests/test_data_validation.py::test_missing_values_and_valid_target_labels PASSED [ 30%]
+tests/test_data_validation.py::test_identifier_excluded_from_model_features PASSED [ 38%]
+tests/test_evaluation.py::test_metrics_cost_and_flag_rate_exactness PASSED [ 46%]
+tests/test_evaluation.py::test_threshold_selection_full_range_and_fallback_minimizes_flag_rate PASSED [ 53%]
+tests/test_pipeline.py::test_all_pipelines_fit_and_predict_valid_probabilities PASSED [ 61%]
+tests/test_pipeline.py::test_outer_cv_folds_disjoint_and_consistent PASSED [ 69%]
+tests/test_pipeline.py::test_run_nested_cross_validation_end_to_end_mini_dataset PASSED [ 76%]
+tests/test_preprocessing.py::test_preprocessor_is_unfitted_before_split_and_handles_missing_and_unseen PASSED [ 84%]
+tests/test_reproducibility.py::test_relative_paths_and_directories_valid PASSED [ 92%]
 tests/test_reproducibility.py::test_split_determinism_same_seed PASSED   [100%]
 
 ============================== warnings summary ===============================
 tests/test_preprocessing.py::test_preprocessor_is_unfitted_before_split_and_handles_missing_and_unseen
-  C:\Users\Fadli\AppData\Local\Programs\Python\Python314\Lib\site-packages\sklearn\preprocessing\_encoders.py:262: UserWarning: Found unknown categories in columns [12] during transform. These unknown categories will be encoded as all zeros
+  <SITE_PACKAGES>/sklearn\preprocessing\_encoders.py:262: UserWarning: Found unknown categories in columns [12] during transform. These unknown categories will be encoded as all zeros
     warnings.warn(msg, UserWarning)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 10 passed, 1 warning in 3.04s ========================
+======================== 13 passed, 1 warning in 7.31s ========================

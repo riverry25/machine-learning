@@ -77,7 +77,7 @@ def extract_concrete_error_cases(
     y_prob: np.ndarray,
     thresholds: np.ndarray,
 ) -> pd.DataFrame:
-    """Mengambil minimal 3 contoh kasus anonim konkret: FP, FN, dan Borderline."""
+    """Mengambil 3 kasus anonim (FP, FN, Borderline) dengan deskripsi profil & hipotesis kualitatif."""
     y_t = np.asarray(y_true, dtype=int)
     y_p = np.asarray(y_prob, dtype=float)
     thr = np.asarray(thresholds, dtype=float)
@@ -92,7 +92,6 @@ def extract_concrete_error_cases(
 
     selected_rows: list[dict[str, Any]] = []
 
-    # 1. False Positive dengan keyakinan tinggi
     fp_pool = df_case[(df_case["Actual_Churn"] == 0) & (df_case["Pred_Label"] == 1)].sort_values(
         by="Pred_Prob", ascending=False
     )
@@ -104,17 +103,21 @@ def extract_concrete_error_cases(
                 "Tipe_Kasus": "False Positive (High-Confidence)",
                 "Actual_Churn": int(r["Actual_Churn"]),
                 "Pred_Prob": float(r["Pred_Prob"]),
-                "Threshold_Dipakai": float(r["Applied_Threshold"]),
+                "Threshold_Fold_Dipakai": float(r["Applied_Threshold"]),
                 "Contract": r["Contract"],
                 "tenure_bln": int(r["tenure"]),
                 "MonthlyCharges": float(r["MonthlyCharges"]),
                 "InternetService": r["InternetService"],
                 "SeniorCitizen": int(r["SeniorCitizen"]),
-                "Kemungkinan_Penyebab": "Profil kontrak bulanan + Fiber optic + tagihan tinggi memicu skor tinggi meski pelanggan aktual loyal (tidak churn).",
+                "Profil_Teramati_dan_Hipotesis_Kualitatif": (
+                    f"Profil teramati: Contract={r['Contract']}, tenure={int(r['tenure'])} bln, "
+                    f"Internet={r['InternetService']}, MonthlyCharges=${float(r['MonthlyCharges']):.2f}. "
+                    "Hipotesis kualitatif (bukan bukti atribusi SHAP/koefisien): profil fitur ini "
+                    "sering muncul pada kelas Churn=Yes di data latih meskipun akun aktual berstatus No."
+                ),
             }
         )
 
-    # 2. False Negative pada pelanggan berisiko yang terlewat (prob rendah)
     fn_pool = df_case[(df_case["Actual_Churn"] == 1) & (df_case["Pred_Label"] == 0)].sort_values(
         by="Pred_Prob", ascending=True
     )
@@ -126,17 +129,21 @@ def extract_concrete_error_cases(
                 "Tipe_Kasus": "False Negative (Missed Churn)",
                 "Actual_Churn": int(r["Actual_Churn"]),
                 "Pred_Prob": float(r["Pred_Prob"]),
-                "Threshold_Dipakai": float(r["Applied_Threshold"]),
+                "Threshold_Fold_Dipakai": float(r["Applied_Threshold"]),
                 "Contract": r["Contract"],
                 "tenure_bln": int(r["tenure"]),
                 "MonthlyCharges": float(r["MonthlyCharges"]),
                 "InternetService": r["InternetService"],
                 "SeniorCitizen": int(r["SeniorCitizen"]),
-                "Kemungkinan_Penyebab": "Kontrak jangka panjang / tenure tinggi menekan probabilitas model meskipun pelanggan tetap mengalami churn.",
+                "Profil_Teramati_dan_Hipotesis_Kualitatif": (
+                    f"Profil teramati: Contract={r['Contract']}, tenure={int(r['tenure'])} bln, "
+                    f"Internet={r['InternetService']}, MonthlyCharges=${float(r['MonthlyCharges']):.2f}. "
+                    "Hipotesis kualitatif (bukan bukti atribusi SHAP/koefisien): profil kontrak panjang/"
+                    "tenure tinggi umumnya berasosiasi dengan status No sehingga probabilitas skor rendah."
+                ),
             }
         )
 
-    # 3. Kasus ambigu / borderline sangat dekat threshold
     border_pool = df_case.sort_values(by="Abs_Dist_To_Threshold", ascending=True)
     if not border_pool.empty:
         r = border_pool.iloc[0]
@@ -146,13 +153,18 @@ def extract_concrete_error_cases(
                 "Tipe_Kasus": "Borderline / Ambigu Dekat Threshold",
                 "Actual_Churn": int(r["Actual_Churn"]),
                 "Pred_Prob": float(r["Pred_Prob"]),
-                "Threshold_Dipakai": float(r["Applied_Threshold"]),
+                "Threshold_Fold_Dipakai": float(r["Applied_Threshold"]),
                 "Contract": r["Contract"],
                 "tenure_bln": int(r["tenure"]),
                 "MonthlyCharges": float(r["MonthlyCharges"]),
                 "InternetService": r["InternetService"],
                 "SeniorCitizen": int(r["SeniorCitizen"]),
-                "Kemungkinan_Penyebab": "Sinyal campuran antara fitur penahan (tenure/kontrak) dan fitur pemicu membuat probabilitas tepat di batas keputusan.",
+                "Profil_Teramati_dan_Hipotesis_Kualitatif": (
+                    f"Profil teramati: Contract={r['Contract']}, tenure={int(r['tenure'])} bln, "
+                    f"Internet={r['InternetService']}, MonthlyCharges=${float(r['MonthlyCharges']):.2f}. "
+                    "Hipotesis kualitatif (bukan bukti atribusi SHAP/koefisien): nilai probabilitas berada "
+                    "sangat dekat ambang fold sehingga keputusan klasifikasi sensitif terhadap perubahan kecil."
+                ),
             }
         )
 

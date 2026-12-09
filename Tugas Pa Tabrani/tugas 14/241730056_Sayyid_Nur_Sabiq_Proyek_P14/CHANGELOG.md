@@ -1,20 +1,22 @@
 # Changelog — Proyek UAS Pertemuan 14
 
-## v2.0.0 — 2026-12-09 (Audit Menyeluruh & Refactoring Metodologi)
-### Perbaikan Kritis Metodologi
-- Mengubah perumusan masalah dari prediksi prospektif masa depan menjadi **Klasifikasi Status Churn Pelanggan Berdasarkan Karakteristik pada Dataset Snapshot** karena tidak ada metadata tanggal observasi/kejadian.
-- Mengganti evaluasi simple CV dengan **Nested Cross-Validation (`5` outer × `3` inner StratifiedKFold)** serta menyetarakan anggaran *tuning* (`12` kandidat `GridSearchCV` per model aktif; `DummyClassifier` tetap tanpa tuning).
-- Menghapus klaim keliru *"LogisticRegression Terkalibrasi"* (karena tidak ada kalibrasi eksplisit) dan melaporkan metrik probabilitas mentah secara jujur.
-- Mengganti *threshold* hardcoded `t = 0,30` dengan seleksi threshold berbasis prediksi **inner-OOF outer-training** (kendala simulasi CRM `<= 40%`) serta menegaskan biaya `FP=$20, FN=$120` sebagai asumsi simulasi.
-- Memisahkan evaluasi utama Nested CV (`X_dev`) dari **Historical Holdout Evaluation** (`X_test_final`, P11–P13).
-- Menambahkan audit konflik label (`18` profil identik berlabel berbeda), audit outlier IQR (`0`), serta uji sensitivitas imputasi `TotalCharges` (`median` vs `0.0`).
+## v3.0.0 — 2026-12-09 (Penyelesaian 13 Temuan Audit Eksternal Siklus 2)
+- **A01 (Distribusi Dataset):** Memastikan `data/raw/Telco-Customer-Churn.csv` mutlak dikecualikan dari `dist/241730056_Sayyid_Nur_Sabiq_Proyek_P14.zip` dengan verifikasi programatik `assert` dan `ZipFile.testzip()`.
+- **A02 (Konteks Penggunaan):** Mengubah ruang lingkup di seluruh dokumentasi (`README.md`, `MODEL_CARD.md`, `article/`, `docs/`, notebook) dari penyusunan daftar retensi CRM menjadi **analisis klasifikasi status *churn* historis dan eksperimen akademik simulasi *threshold* biaya asimetris** (merujuk dokumentasi resmi IBM).
+- **A03 (Validasi Checksum):** Menambahkan validasi aktif *checksum* `SHA-256` kanonis (normalisasi CRLF→LF) di `src/data_loader.py` terhadap `16320C9C...`, melempar `ValueError` bila berkas termodifikasi, serta mencatat *raw hash* dan *canonical hash* secara terpisah.
+- **A04 (Seleksi Threshold Bebas Tuning):** Mengganti `cross_val_predict` pasca-`GridSearchCV` dengan **internal stratified calibration split (`20%` dari `outer-training`)** yang benar-benar terpisah dari `GridSearchCV` (`80%`) maupun `outer-validation`.
+- **A05 (Klaim Kepatuhan C04):** Memperbarui `evidence_chain.csv` dan naskah hasil secara programatik agar melaporkan realisasi *Flag Rate* *outer-validation* secara jujur (`GradientBoosting = 40,17%` sedikit melampaui `40%`, `LogisticRegression = 39,88% <= 40%` dan biaya simulasi lebih rendah `$58.020` vs `$58.480`).
+- **A06 (Rentang Threshold & Fallback):** Memperluas `THRESHOLD_GRID` ke rentang penuh **`[0.00, 1.00]`** (langkah `0.01`) dan menambahkan uji unit bahwa *fallback* benar-benar memilih *flag rate* minimum yang dapat dicapai.
+- **A07 (Penamaan Waktu Komputasi):** Memisahkan kolom waktu menjadi **`Total Selection/Training Time (s/fold)`** dan **`Final Refit Time (s/fold)`**.
+- **A08 (Minimum Python):** Memperbaiki minimum Python menjadi **`>= 3.11`** (mengikuti syarat `numpy 2.4.4`, `pandas 3.0.6`, `scikit-learn 1.9.1`) dengan lingkungan uji terpin `Python 3.14.5`.
+- **A09 (Sanitasi Path Test Report):** Menyaring seluruh *absolute path* komputer lokal dari `outputs/logs/final_test_report.txt`.
+- **A10 (Ekspansi Unit Test):** Menambah 3 unit test baru (`13` total) yang langsung menguji `run_nested_cross_validation()` pada subset mini berstrata, verifikasi *disjointness* split, penolakan *checksum* rusak, dan normalisasi CRLF/LF.
+- **A11 (Kasus Error):** Mengubah kolom `Kemungkinan_Penyebab` menjadi `Profil_Teramati_dan_Hipotesis_Kualitatif` dengan penegasan bukan hasil SHAP/koefisien.
+- **A12 (Visual Threshold):** Memisahkan garis *sweep* global *pooled OOF* dengan penanda bintang **Realisasi Kebijakan Per-Fold Aktual** pada `08_threshold_cost_analysis.png` serta melabeli *median threshold* sekadar ringkasan visual.
+- **A13 (Audit Report):** Menambahkan bagian resolusi pasca-revisi lengkap (`A01`–`A22` dan `R01`–`R13`) di `AUDIT_REPORT.md`.
 
-### Perbaikan Struktur, Reproducibility, & Testing
-- Memecah kode menjadi modul terstruktur di `src/` (`config.py`, `data_loader.py`, `preprocessing.py`, `churn_pipeline.py`, `nested_cv.py`, `threshold_analysis.py`, `error_analysis.py`, `evaluation.py`, `visualization.py`, `run_end_to_end.py`).
-- Menjadikan `python src/run_end_to_end.py` sebagai *single entry point* penghasil seluruh tabel (termasuk `evidence_chain.csv`), 10 grafik PNG, model tersimpan, prediksi OOF/holdout, serta log konvergensi (`0` warning).
-- Menambahkan 5 berkas uji `pytest` di `tests/` (`10` kasus uji lolos) beserta `outputs/logs/final_test_report.txt`.
-- Memisahkan lisensi kode repo Apache 2.0 vs izin redistribusi dataset yang belum terverifikasi di `DATA_PROVENANCE_DAN_LISENSI.md` dengan *checksum* `SHA-256`.
-- Menyusun notebook EDA (`notebooks/01_exploratory_data_analysis.ipynb`), notebook eksperimen akhir 22 bagian (`notebooks/02_final_end_to_end.ipynb` & salinan terpadu `241730056_Sayyid_Nur_Sabiq_P14_TugasML.ipynb`), `MODEL_CARD.md`, `article/`, serta `docs/`.
+## v2.0.0 — 2026-12-09 (Audit Awal & Refactoring Nested CV)
+- Mengubah prediksi prospektif ke klasifikasi *snapshot*, menerapkan Nested CV `5 × 3` dengan 12 kandidat per model aktif, menghapus label palsu `"LogisticRegression Terkalibrasi"`, memodularisasi `src/`, menambahkan 10 gambar dan 10 unit test awal.
 
-## v1.0.0 — Pra-Audit (Tersimpan di Cadangan `_backup_p14_pre_master_audit`)
-- Penyatuan awal kode P01–P13 dengan simple 5-fold CV, parameter ter-tuning P12 pada Gradient Boosting, threshold `t=0,30` P11, 3 grafik gabungan, dan dokumentasi awal.
+## v1.0.0 — Pra-Audit (Cadangan `_backup_p14_pre_master_audit`)
+- Penyatuan awal P01–P13 dengan simple 5-fold CV, parameter ter-tuning P12, dan threshold `t=0,30` P11.

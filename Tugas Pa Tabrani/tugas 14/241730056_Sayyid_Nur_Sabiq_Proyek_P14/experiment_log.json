@@ -1,25 +1,71 @@
 {
-  "experiment_id": "uas_p14_end_to_end_nested_cv_v2",
+  "experiment_id": "uas_p14_end_to_end_nested_cv_v3",
   "student": "Sayyid Nur Sabiq (241730056)",
-  "problem_framing": "Klasifikasi Status Churn Pelanggan Berdasarkan Karakteristik pada Dataset Snapshot",
+  "problem_framing": "Klasifikasi Status Historis Churn Pelanggan pada Dataset Snapshot (Akademik)",
   "dataset": {
     "path": "data/raw/Telco-Customer-Churn.csv",
-    "sha256": "88BE4B93FBE0CC83421AF1C503794C97C342ECA914C1576DB7C276E61D61358A",
+    "raw_file_sha256": "88BE4B93FBE0CC83421AF1C503794C97C342ECA914C1576DB7C276E61D61358A",
+    "canonical_lf_sha256": "16320C9C1EC72448DB59AA0A26A0B95401046BEF5D02FD3AEB906448E3055E91",
+    "expected_canonical_lf_sha256": "16320C9C1EC72448DB59AA0A26A0B95401046BEF5D02FD3AEB906448E3055E91",
+    "checksum_verified": true,
     "source_used": "local_file (Telco-Customer-Churn.csv)",
     "rows": 7043,
     "columns": 21
   },
   "validation": {
     "primary_protocol": "Nested CV (5-fold Stratified outer x 3-fold Stratified inner)",
+    "threshold_selection_protocol": "Dedicated internal stratified calibration split (20% of outer-train), terpisah penuh dari GridSearchCV dan outer-validation",
     "tuning_budget": "12 kandidat per model aktif (DummyClassifier untuned)",
     "holdout_protocol": "Historical Holdout Evaluation (X_test_final, N=1.409, P11-P13)",
-    "random_state": 42
+    "random_state": 42,
+    "fold_split_audit": [
+      {
+        "outer_fold": 1,
+        "n_outer_train": 4507,
+        "n_inner_tune": 3605,
+        "n_threshold_cal": 902,
+        "n_outer_val": 1127,
+        "disjoint_verified": true
+      },
+      {
+        "outer_fold": 2,
+        "n_outer_train": 4507,
+        "n_inner_tune": 3605,
+        "n_threshold_cal": 902,
+        "n_outer_val": 1127,
+        "disjoint_verified": true
+      },
+      {
+        "outer_fold": 3,
+        "n_outer_train": 4507,
+        "n_inner_tune": 3605,
+        "n_threshold_cal": 902,
+        "n_outer_val": 1127,
+        "disjoint_verified": true
+      },
+      {
+        "outer_fold": 4,
+        "n_outer_train": 4507,
+        "n_inner_tune": 3605,
+        "n_threshold_cal": 902,
+        "n_outer_val": 1127,
+        "disjoint_verified": true
+      },
+      {
+        "outer_fold": 5,
+        "n_outer_train": 4508,
+        "n_inner_tune": 3606,
+        "n_threshold_cal": 902,
+        "n_outer_val": 1126,
+        "disjoint_verified": true
+      }
+    ]
   },
   "simulation_assumptions": {
     "cost_fp_usd": 20.0,
     "cost_fn_usd": 120.0,
-    "crm_capacity_max_pct": 40.0,
-    "threshold_selection_method": "OOF inner cross-validation pada setiap outer-training fold",
+    "simulated_flag_rate_cap_pct": 40.0,
+    "threshold_grid": "[0.00, 1.00] step 0.01",
     "historical_reference_threshold": 0.3
   },
   "top_nested_cv_model": "GradientBoostingClassifier",
@@ -64,44 +110,44 @@
     "logreg": [
       {
         "outer_fold": 1,
-        "inner_auc": 0.8444799664404526,
+        "inner_auc": 0.84395141714011,
         "params": {
           "clf__C": 50.0
         }
       },
       {
         "outer_fold": 2,
-        "inner_auc": 0.8498998472771446,
+        "inner_auc": 0.8449848796085039,
         "params": {
           "clf__C": 50.0
         }
       },
       {
         "outer_fold": 3,
-        "inner_auc": 0.8457427142418688,
+        "inner_auc": 0.8457462009518087,
         "params": {
-          "clf__C": 50.0
+          "clf__C": 5.0
         }
       },
       {
         "outer_fold": 4,
-        "inner_auc": 0.8409534643319141,
+        "inner_auc": 0.839841639562977,
         "params": {
-          "clf__C": 50.0
+          "clf__C": 2.0
         }
       },
       {
         "outer_fold": 5,
-        "inner_auc": 0.8435026923662177,
+        "inner_auc": 0.837517203510877,
         "params": {
-          "clf__C": 10.0
+          "clf__C": 50.0
         }
       }
     ],
     "dt": [
       {
         "outer_fold": 1,
-        "inner_auc": 0.8238612215181761,
+        "inner_auc": 0.825710788304722,
         "params": {
           "clf__max_depth": 5,
           "clf__min_samples_leaf": 40
@@ -109,15 +155,15 @@
       },
       {
         "outer_fold": 2,
-        "inner_auc": 0.8239046302375796,
+        "inner_auc": 0.8194994441709903,
         "params": {
           "clf__max_depth": 5,
-          "clf__min_samples_leaf": 20
+          "clf__min_samples_leaf": 40
         }
       },
       {
         "outer_fold": 3,
-        "inner_auc": 0.8220349739585716,
+        "inner_auc": 0.8257467441298313,
         "params": {
           "clf__max_depth": 5,
           "clf__min_samples_leaf": 40
@@ -125,15 +171,15 @@
       },
       {
         "outer_fold": 4,
-        "inner_auc": 0.8179904770247622,
+        "inner_auc": 0.8187715569081714,
         "params": {
-          "clf__max_depth": 6,
+          "clf__max_depth": 4,
           "clf__min_samples_leaf": 40
         }
       },
       {
         "outer_fold": 5,
-        "inner_auc": 0.8237212340412121,
+        "inner_auc": 0.8118193297050641,
         "params": {
           "clf__max_depth": 5,
           "clf__min_samples_leaf": 40
@@ -143,7 +189,7 @@
     "mlp": [
       {
         "outer_fold": 1,
-        "inner_auc": 0.8425355719380464,
+        "inner_auc": 0.8431994381260486,
         "params": {
           "clf__alpha": 0.0005,
           "clf__hidden_layer_sizes": [
@@ -154,7 +200,7 @@
       },
       {
         "outer_fold": 2,
-        "inner_auc": 0.8479018223300132,
+        "inner_auc": 0.8405190959584568,
         "params": {
           "clf__alpha": 0.0005,
           "clf__hidden_layer_sizes": [
@@ -165,60 +211,51 @@
       },
       {
         "outer_fold": 3,
-        "inner_auc": 0.8428428162627744,
+        "inner_auc": 0.842454694285109,
         "params": {
           "clf__alpha": 0.005,
           "clf__hidden_layer_sizes": [
             64
           ],
-          "clf__learning_rate_init": 0.003
+          "clf__learning_rate_init": 0.001
         }
       },
       {
         "outer_fold": 4,
-        "inner_auc": 0.8375049426084068,
+        "inner_auc": 0.8388355473150927,
         "params": {
-          "clf__alpha": 0.0005,
+          "clf__alpha": 0.005,
           "clf__hidden_layer_sizes": [
-            64
+            16
           ],
           "clf__learning_rate_init": 0.003
         }
       },
       {
         "outer_fold": 5,
-        "inner_auc": 0.8412343817753302,
+        "inner_auc": 0.834039224596494,
         "params": {
           "clf__alpha": 0.005,
           "clf__hidden_layer_sizes": [
-            64
+            32
           ],
-          "clf__learning_rate_init": 0.003
+          "clf__learning_rate_init": 0.001
         }
       }
     ],
     "gb": [
       {
         "outer_fold": 1,
-        "inner_auc": 0.8467657734152182,
+        "inner_auc": 0.8485168462643929,
         "params": {
           "clf__learning_rate": 0.1,
           "clf__max_depth": 2,
-          "clf__n_estimators": 80
+          "clf__n_estimators": 50
         }
       },
       {
         "outer_fold": 2,
-        "inner_auc": 0.8517132142918729,
-        "params": {
-          "clf__learning_rate": 0.1,
-          "clf__max_depth": 2,
-          "clf__n_estimators": 80
-        }
-      },
-      {
-        "outer_fold": 3,
-        "inner_auc": 0.8487434270400898,
+        "inner_auc": 0.8429333139010738,
         "params": {
           "clf__learning_rate": 0.05,
           "clf__max_depth": 2,
@@ -226,21 +263,30 @@
         }
       },
       {
+        "outer_fold": 3,
+        "inner_auc": 0.8446741985241504,
+        "params": {
+          "clf__learning_rate": 0.05,
+          "clf__max_depth": 3,
+          "clf__n_estimators": 80
+        }
+      },
+      {
         "outer_fold": 4,
-        "inner_auc": 0.8428468024059192,
+        "inner_auc": 0.8451805801400499,
         "params": {
           "clf__learning_rate": 0.1,
-          "clf__max_depth": 3,
-          "clf__n_estimators": 50
+          "clf__max_depth": 2,
+          "clf__n_estimators": 80
         }
       },
       {
         "outer_fold": 5,
-        "inner_auc": 0.8461590343992919,
+        "inner_auc": 0.8343492723935574,
         "params": {
           "clf__learning_rate": 0.1,
           "clf__max_depth": 2,
-          "clf__n_estimators": 120
+          "clf__n_estimators": 80
         }
       }
     ]

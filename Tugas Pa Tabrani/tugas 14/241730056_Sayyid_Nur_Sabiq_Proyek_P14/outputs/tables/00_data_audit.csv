@@ -2,7 +2,7 @@ Aspek_Audit,Hasil,Catatan
 Dimensi dataset mentah,7043 baris x 21 kolom,"1.869 Churn=Yes (26,54%), 5.174 Churn=No (73,46%); 19 fitur + 1 ID + 1 target."
 Nilai hilang TotalCharges,11 baris (semua tenure=0: 11/11),Diimputasi di dalam Pipeline (sensitivitas median vs 0.0 diuji di Tabel 03).
 Duplikasi baris penuh (termasuk customerID),0,Tidak ada customerID ganda.
-Duplikasi profil fitur + label (tanpa customerID),22,Kombinasi fitur + label berulang pada pelanggan berprofil identik.
+Duplikasi profil fitur + label (tanpa customerID),22,Kombinasi fitur + label berulang pada akun berprofil identik.
 Duplikasi profil fitur (mengabaikan label),40,Mencakup 18 profil berbeda label (42 baris); menunjukkan batas diskriminasi fitur.
 Kemiripan profil X_test_final dengan X_dev,13,Split 80/20 P10-P13 dipertahankan untuk konsistensi perbandingan historis.
 Outlier numerik (aturan 1.5x IQR),0,"Distribusi per kolom kontinu: tenure:0, MonthlyCharges:0, TotalCharges:0."
