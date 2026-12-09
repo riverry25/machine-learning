@@ -1,0 +1,9 @@
+Segmen,Jumlah_Sampel,Jumlah_Churn,TP,FP,FN,TN,Recall,Recall_95CI,Precision,False_Positive_Rate,Miss_Rate,Catatan_Sampel
+Contract = Month-to-month,3102,1326,1170,1010,156,766,0.8824,[0.864; 0.899],0.5367,0.5687,0.1176,Sampel memadai (Non-churn=1776)
+Contract = One year,1173,130,21,69,109,974,0.1615,[0.108; 0.234],0.2333,0.0662,0.8385,Sampel memadai (Non-churn=1043)
+Contract = Two year,1359,39,0,0,39,1320,0.0,[0.000; 0.090],0.0,0.0,1.0,Sampel churn kecil (<50) (Non-churn=1320)
+Tenure <= 24 bulan,2555,1056,941,715,115,784,0.8911,[0.871; 0.908],0.5682,0.477,0.1089,Sampel memadai (Non-churn=1499)
+Tenure > 24 bulan,3079,439,250,364,189,2276,0.5695,[0.523; 0.615],0.4072,0.1379,0.4305,Sampel memadai (Non-churn=2640)
+SeniorCitizen = 1,920,378,334,251,44,291,0.8836,[0.847; 0.912],0.5709,0.4631,0.1164,Sampel memadai (Non-churn=542)
+SeniorCitizen = 0,4714,1117,857,828,260,2769,0.7672,[0.742; 0.791],0.5086,0.2302,0.2328,Sampel memadai (Non-churn=3597)
+InternetService = Fiber optic,2483,1045,930,727,115,711,0.89,[0.870; 0.908],0.5613,0.5056,0.11,Sampel memadai (Non-churn=1438)

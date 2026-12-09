@@ -1,0 +1,5 @@
+Model,Strategi_Imputasi_Numerik,CV5_ROC_AUC_Mean,CV5_ROC_AUC_Std,CV5_PR_AUC_Mean
+LogisticRegression,median,0.846092,0.014002,0.661401
+GradientBoostingClassifier,median,0.847709,0.013304,0.666909
+LogisticRegression,zero,0.846153,0.014037,0.661492
+GradientBoostingClassifier,zero,0.847601,0.013287,0.664838

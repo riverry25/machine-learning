@@ -1,0 +1,60 @@
+{
+  "project_name": "Klasifikasi Status Telco Customer Churn Berbasis Dataset Snapshot",
+  "course": "Machine Learning (Pertemuan 14 - UAS)",
+  "student": {
+    "name": "Sayyid Nur Sabiq",
+    "nim": "241730056",
+    "class": "5 INF B"
+  },
+  "random_state": 42,
+  "split": {
+    "method": "stratified_train_test_split",
+    "test_size": 0.2,
+    "holdout_status": "Historical Holdout Evaluation (previously inspected in P11-P13)"
+  },
+  "nested_cv": {
+    "outer_folds": 5,
+    "inner_folds": 3,
+    "shuffle": true,
+    "scoring_primary": "roc_auc",
+    "tuning_candidates_per_tunable_model": 12
+  },
+  "simulation_assumptions": {
+    "cost_fp_usd": 20.0,
+    "cost_fn_usd": 120.0,
+    "crm_capacity_max_pct": 40.0,
+    "threshold_default": 0.5,
+    "threshold_historical_reference_p11": 0.3,
+    "threshold_sweep_min": 0.1,
+    "threshold_sweep_max": 0.8,
+    "threshold_sweep_step": 0.01,
+    "note": "Simulation assumptions only; not verified corporate financial data."
+  },
+  "features": {
+    "identifier_dropped": "customerID",
+    "target": "Churn",
+    "numeric": [
+      "SeniorCitizen",
+      "tenure",
+      "MonthlyCharges",
+      "TotalCharges"
+    ],
+    "categorical": [
+      "gender",
+      "Partner",
+      "Dependents",
+      "PhoneService",
+      "MultipleLines",
+      "InternetService",
+      "OnlineSecurity",
+      "OnlineBackup",
+      "DeviceProtection",
+      "TechSupport",
+      "StreamingTV",
+      "StreamingMovies",
+      "Contract",
+      "PaperlessBilling",
+      "PaymentMethod"
+    ]
+  }
+}

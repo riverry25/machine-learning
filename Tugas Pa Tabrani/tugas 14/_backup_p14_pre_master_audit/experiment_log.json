@@ -1,0 +1,31 @@
+{
+  "experiment_id": "uas_p14_end_to_end_v1",
+  "student": "Sayyid Nur Sabiq (241730056)",
+  "dataset": "data/raw/Telco-Customer-Churn.csv",
+  "split": "train_test_split 80/20 stratified + StratifiedKFold 5-fold",
+  "random_state": 42,
+  "primary_metric": "roc_auc",
+  "secondary_metrics": [
+    "pr_auc",
+    "brier_score",
+    "ece_10bin",
+    "biaya_kesalahan_usd_t030"
+  ],
+  "operational_constraints": {
+    "c_fp_usd": 20.0,
+    "c_fn_usd": 120.0,
+    "threshold_locked": 0.3,
+    "crm_capacity_max_pct": 40.0
+  },
+  "final_model": "GradientBoostingClassifier(n_estimators=80, learning_rate=0.10, max_depth=2, subsample=1.0)",
+  "companion_baseline": "LogisticRegression(max_iter=1000)",
+  "environment": {
+    "python": "3.14.5",
+    "numpy": "2.4.4",
+    "pandas": "3.0.6",
+    "scikit_learn": "1.9.1",
+    "matplotlib": "3.10.9",
+    "seaborn": "0.13.2"
+  },
+  "status": "completed"
+}

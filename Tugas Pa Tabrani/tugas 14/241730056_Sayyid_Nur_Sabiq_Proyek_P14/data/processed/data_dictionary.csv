@@ -1,0 +1,22 @@
+Kolom,Tipe_Data,Peran,Jumlah_Unique,Jumlah_Missing
+customerID,str,Identifier (dibuang sebelum pemodelan),7043,0
+gender,str,Fitur kategorikal,2,0
+SeniorCitizen,int64,Fitur numerik,2,0
+Partner,str,Fitur kategorikal,2,0
+Dependents,str,Fitur kategorikal,2,0
+tenure,int64,Fitur numerik,73,0
+PhoneService,str,Fitur kategorikal,2,0
+MultipleLines,str,Fitur kategorikal,3,0
+InternetService,str,Fitur kategorikal,3,0
+OnlineSecurity,str,Fitur kategorikal,3,0
+OnlineBackup,str,Fitur kategorikal,3,0
+DeviceProtection,str,Fitur kategorikal,3,0
+TechSupport,str,Fitur kategorikal,3,0
+StreamingTV,str,Fitur kategorikal,3,0
+StreamingMovies,str,Fitur kategorikal,3,0
+Contract,str,Fitur kategorikal,3,0
+PaperlessBilling,str,Fitur kategorikal,2,0
+PaymentMethod,str,Fitur kategorikal,4,0
+MonthlyCharges,float64,Fitur numerik,1585,0
+TotalCharges,float64,Fitur numerik,6530,11
+Churn,str,"Target biner (Yes=1, No=0)",2,0

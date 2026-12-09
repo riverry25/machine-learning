@@ -1,0 +1,76 @@
+Model,Outer_Fold,Mode,Threshold,TP,FP,TN,FN,Precision,Recall,F1,Flag_Rate_Pct,Expected_Cost_USD,CRM_Capacity_Pct
+DummyClassifier (Baseline Majority),1,Default (t=0.50),0.5,0,0,828,299,0.0,0.0,0.0,0.0,35880.0,40.0
+DummyClassifier (Baseline Majority),1,OOF Outer-Train Selected,0.8,0,0,828,299,0.0,0.0,0.0,0.0,35880.0,40.0
+DummyClassifier (Baseline Majority),1,Historical Ref (t=0.30),0.3,0,0,828,299,0.0,0.0,0.0,0.0,35880.0,40.0
+DummyClassifier (Baseline Majority),2,Default (t=0.50),0.5,0,0,828,299,0.0,0.0,0.0,0.0,35880.0,40.0
+DummyClassifier (Baseline Majority),2,OOF Outer-Train Selected,0.8,0,0,828,299,0.0,0.0,0.0,0.0,35880.0,40.0
+DummyClassifier (Baseline Majority),2,Historical Ref (t=0.30),0.3,0,0,828,299,0.0,0.0,0.0,0.0,35880.0,40.0
+DummyClassifier (Baseline Majority),3,Default (t=0.50),0.5,0,0,828,299,0.0,0.0,0.0,0.0,35880.0,40.0
+DummyClassifier (Baseline Majority),3,OOF Outer-Train Selected,0.8,0,0,828,299,0.0,0.0,0.0,0.0,35880.0,40.0
+DummyClassifier (Baseline Majority),3,Historical Ref (t=0.30),0.3,0,0,828,299,0.0,0.0,0.0,0.0,35880.0,40.0
+DummyClassifier (Baseline Majority),4,Default (t=0.50),0.5,0,0,828,299,0.0,0.0,0.0,0.0,35880.0,40.0
+DummyClassifier (Baseline Majority),4,OOF Outer-Train Selected,0.8,0,0,828,299,0.0,0.0,0.0,0.0,35880.0,40.0
+DummyClassifier (Baseline Majority),4,Historical Ref (t=0.30),0.3,0,0,828,299,0.0,0.0,0.0,0.0,35880.0,40.0
+DummyClassifier (Baseline Majority),5,Default (t=0.50),0.5,0,0,827,299,0.0,0.0,0.0,0.0,35880.0,40.0
+DummyClassifier (Baseline Majority),5,OOF Outer-Train Selected,0.8,0,0,827,299,0.0,0.0,0.0,0.0,35880.0,40.0
+DummyClassifier (Baseline Majority),5,Historical Ref (t=0.30),0.3,0,0,827,299,0.0,0.0,0.0,0.0,35880.0,40.0
+LogisticRegression,1,Default (t=0.50),0.5,163,87,741,136,0.652,0.5452,0.5938,22.18,18060.0,40.0
+LogisticRegression,1,OOF Outer-Train Selected,0.28,246,200,628,53,0.5516,0.8227,0.6604,39.57,10360.0,40.0
+LogisticRegression,1,Historical Ref (t=0.30),0.3,236,191,637,63,0.5527,0.7893,0.6501,37.89,11380.0,40.0
+LogisticRegression,2,Default (t=0.50),0.5,153,99,729,146,0.6071,0.5117,0.5554,22.36,19500.0,40.0
+LogisticRegression,2,OOF Outer-Train Selected,0.27,224,229,599,75,0.4945,0.7492,0.5957,40.2,13580.0,40.0
+LogisticRegression,2,Historical Ref (t=0.30),0.3,216,205,623,83,0.5131,0.7224,0.6,37.36,14060.0,40.0
+LogisticRegression,3,Default (t=0.50),0.5,159,82,746,140,0.6598,0.5318,0.5889,21.38,18440.0,40.0
+LogisticRegression,3,OOF Outer-Train Selected,0.29,227,205,623,72,0.5255,0.7592,0.6211,38.33,12740.0,40.0
+LogisticRegression,3,Historical Ref (t=0.30),0.3,225,200,628,74,0.5294,0.7525,0.6215,37.71,12880.0,40.0
+LogisticRegression,4,Default (t=0.50),0.5,186,92,736,113,0.6691,0.6221,0.6447,24.67,15400.0,40.0
+LogisticRegression,4,OOF Outer-Train Selected,0.28,247,215,613,52,0.5346,0.8261,0.6491,40.99,10540.0,40.0
+LogisticRegression,4,Historical Ref (t=0.30),0.3,244,206,622,55,0.5422,0.8161,0.6515,39.93,10720.0,40.0
+LogisticRegression,5,Default (t=0.50),0.5,161,73,754,138,0.688,0.5385,0.6041,20.78,18020.0,40.0
+LogisticRegression,5,OOF Outer-Train Selected,0.28,231,194,633,68,0.5435,0.7726,0.6381,37.74,12040.0,40.0
+LogisticRegression,5,Historical Ref (t=0.30),0.3,229,180,647,70,0.5599,0.7659,0.6469,36.32,12000.0,40.0
+DecisionTreeClassifier,1,Default (t=0.50),0.5,149,88,740,150,0.6287,0.4983,0.556,21.03,19760.0,40.0
+DecisionTreeClassifier,1,OOF Outer-Train Selected,0.28,237,240,588,62,0.4969,0.7926,0.6108,42.32,12240.0,40.0
+DecisionTreeClassifier,1,Historical Ref (t=0.30),0.3,229,215,613,70,0.5158,0.7659,0.6164,39.4,12700.0,40.0
+DecisionTreeClassifier,2,Default (t=0.50),0.5,129,88,740,170,0.5945,0.4314,0.5,19.25,22160.0,40.0
+DecisionTreeClassifier,2,OOF Outer-Train Selected,0.26,215,228,600,84,0.4853,0.7191,0.5795,39.31,14640.0,40.0
+DecisionTreeClassifier,2,Historical Ref (t=0.30),0.3,195,173,655,104,0.5299,0.6522,0.5847,32.65,15940.0,40.0
+DecisionTreeClassifier,3,Default (t=0.50),0.5,141,70,758,158,0.6682,0.4716,0.5529,18.72,20360.0,40.0
+DecisionTreeClassifier,3,OOF Outer-Train Selected,0.32,205,166,662,94,0.5526,0.6856,0.6119,32.92,14600.0,40.0
+DecisionTreeClassifier,3,Historical Ref (t=0.30),0.3,233,217,611,66,0.5178,0.7793,0.6222,39.93,12260.0,40.0
+DecisionTreeClassifier,4,Default (t=0.50),0.5,132,77,751,167,0.6316,0.4415,0.5197,18.54,21580.0,40.0
+DecisionTreeClassifier,4,OOF Outer-Train Selected,0.31,233,210,618,66,0.526,0.7793,0.628,39.31,12120.0,40.0
+DecisionTreeClassifier,4,Historical Ref (t=0.30),0.3,234,215,613,65,0.5212,0.7826,0.6257,39.84,12100.0,40.0
+DecisionTreeClassifier,5,Default (t=0.50),0.5,162,86,741,137,0.6532,0.5418,0.5923,22.02,18160.0,40.0
+DecisionTreeClassifier,5,OOF Outer-Train Selected,0.27,238,237,590,61,0.5011,0.796,0.615,42.18,12060.0,40.0
+DecisionTreeClassifier,5,Historical Ref (t=0.30),0.3,229,196,631,70,0.5388,0.7659,0.6326,37.74,12320.0,40.0
+MLPClassifier (Early Stopping),1,Default (t=0.50),0.5,160,87,741,139,0.6478,0.5351,0.5861,21.92,18420.0,40.0
+MLPClassifier (Early Stopping),1,OOF Outer-Train Selected,0.28,241,212,616,58,0.532,0.806,0.641,40.2,11200.0,40.0
+MLPClassifier (Early Stopping),1,Historical Ref (t=0.30),0.3,234,195,633,65,0.5455,0.7826,0.6429,38.07,11700.0,40.0
+MLPClassifier (Early Stopping),2,Default (t=0.50),0.5,148,78,750,151,0.6549,0.495,0.5638,20.05,19680.0,40.0
+MLPClassifier (Early Stopping),2,OOF Outer-Train Selected,0.26,218,224,604,81,0.4932,0.7291,0.5884,39.22,14200.0,40.0
+MLPClassifier (Early Stopping),2,Historical Ref (t=0.30),0.3,198,179,649,101,0.5252,0.6622,0.5858,33.45,15700.0,40.0
+MLPClassifier (Early Stopping),3,Default (t=0.50),0.5,157,81,747,142,0.6597,0.5251,0.5847,21.12,18660.0,40.0
+MLPClassifier (Early Stopping),3,OOF Outer-Train Selected,0.27,231,222,606,68,0.5099,0.7726,0.6144,40.2,12600.0,40.0
+MLPClassifier (Early Stopping),3,Historical Ref (t=0.30),0.3,225,195,633,74,0.5357,0.7525,0.6259,37.27,12780.0,40.0
+MLPClassifier (Early Stopping),4,Default (t=0.50),0.5,185,91,737,114,0.6703,0.6187,0.6435,24.49,15500.0,40.0
+MLPClassifier (Early Stopping),4,OOF Outer-Train Selected,0.31,240,180,648,59,0.5714,0.8027,0.6676,37.27,10680.0,40.0
+MLPClassifier (Early Stopping),4,Historical Ref (t=0.30),0.3,243,189,639,56,0.5625,0.8127,0.6648,38.33,10500.0,40.0
+MLPClassifier (Early Stopping),5,Default (t=0.50),0.5,150,73,754,149,0.6726,0.5017,0.5747,19.8,19340.0,40.0
+MLPClassifier (Early Stopping),5,OOF Outer-Train Selected,0.27,229,182,645,70,0.5572,0.7659,0.6451,36.5,12040.0,40.0
+MLPClassifier (Early Stopping),5,Historical Ref (t=0.30),0.3,220,165,662,79,0.5714,0.7358,0.6433,34.19,12780.0,40.0
+GradientBoostingClassifier,1,Default (t=0.50),0.5,149,75,753,150,0.6652,0.4983,0.5698,19.88,19500.0,40.0
+GradientBoostingClassifier,1,OOF Outer-Train Selected,0.27,243,214,614,56,0.5317,0.8127,0.6429,40.55,11000.0,40.0
+GradientBoostingClassifier,1,Historical Ref (t=0.30),0.3,233,190,638,66,0.5508,0.7793,0.6454,37.53,11720.0,40.0
+GradientBoostingClassifier,2,Default (t=0.50),0.5,153,85,743,146,0.6429,0.5117,0.5698,21.12,19220.0,40.0
+GradientBoostingClassifier,2,OOF Outer-Train Selected,0.26,229,226,602,70,0.5033,0.7659,0.6074,40.37,12920.0,40.0
+GradientBoostingClassifier,2,Historical Ref (t=0.30),0.3,214,195,633,85,0.5232,0.7157,0.6045,36.29,14100.0,40.0
+GradientBoostingClassifier,3,Default (t=0.50),0.5,149,65,763,150,0.6963,0.4983,0.5809,18.99,19300.0,40.0
+GradientBoostingClassifier,3,OOF Outer-Train Selected,0.28,234,223,605,65,0.512,0.7826,0.619,40.55,12260.0,40.0
+GradientBoostingClassifier,3,Historical Ref (t=0.30),0.3,225,197,631,74,0.5332,0.7525,0.6241,37.44,12820.0,40.0
+GradientBoostingClassifier,4,Default (t=0.50),0.5,158,74,754,141,0.681,0.5284,0.5951,20.59,18400.0,40.0
+GradientBoostingClassifier,4,OOF Outer-Train Selected,0.27,246,223,605,53,0.5245,0.8227,0.6406,41.61,10820.0,40.0
+GradientBoostingClassifier,4,Historical Ref (t=0.30),0.3,235,193,635,64,0.5491,0.786,0.6465,37.98,11540.0,40.0
+GradientBoostingClassifier,5,Default (t=0.50),0.5,150,53,774,149,0.7389,0.5017,0.5976,18.03,18940.0,40.0
+GradientBoostingClassifier,5,OOF Outer-Train Selected,0.27,239,193,634,60,0.5532,0.7993,0.6539,38.37,11060.0,40.0
+GradientBoostingClassifier,5,Historical Ref (t=0.30),0.3,225,178,649,74,0.5583,0.7525,0.641,35.79,12440.0,40.0

@@ -1,0 +1,4 @@
+Perbandingan,Metrik,Selisih_Observasi,CI_95_Bawah,CI_95_Atas,Signifikan_95
+GradientBoosting - LogisticRegression (Historical Holdout),ROC_AUC,0.0046,-0.0024,0.0118,False
+GradientBoosting - LogisticRegression (Historical Holdout),PR_AUC,0.034,0.0068,0.0578,True
+GradientBoosting - LogisticRegression (Historical Holdout t=0.30),Expected_Sim_Cost_USD,-560.0,-1940.0,820.0,False

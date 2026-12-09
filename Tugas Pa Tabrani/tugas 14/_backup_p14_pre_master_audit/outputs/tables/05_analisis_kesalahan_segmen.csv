@@ -1,0 +1,9 @@
+Segmen_X_dev,N_Akun,Churn_Aktual,TP,FP,FN,Recall_Pct,FPR_Pct,Miss_Rate_FN_Pct
+Contract = Month-to-month,3102,1326,1127,897,199,84.99,50.51,15.01
+Contract = One year,1173,130,10,40,120,7.69,3.84,92.31
+Contract = Two year,1359,39,0,1,39,0.0,0.08,100.0
+Tenure > 24 bulan,3079,439,215,283,224,48.97,10.72,51.03
+Tenure <= 24 bulan,2555,1056,922,655,134,87.31,43.7,12.69
+SeniorCitizen = 1,920,378,320,217,58,84.66,40.04,15.34
+SeniorCitizen = 0,4714,1117,817,721,300,73.14,20.04,26.86
+InternetService = Fiber optic,2483,1045,899,646,146,86.03,44.92,13.97

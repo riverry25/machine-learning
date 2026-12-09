@@ -1,0 +1,6 @@
+Model,CV_ROC_AUC_Mean_Std,CV_PR_AUC,CV5_Median_dtk,Holdout_ROC_AUC,Holdout_PR_AUC,Holdout_ECE,Recall_t030,F1_t030,Flag_Rate_t030_Pct,Biaya_t030_USD
+Baseline: DummyClassifier (Majority),0.5000 ± 0.0000,0.2654,0.32,0.5,0.2654,0.2654,0.0,0.0,0.0,44880.0
+Model 1: LogisticRegression (P11 Terkalibrasi),0.8461 ± 0.0125,0.6614,0.48,0.842,0.6348,0.0251,0.754,0.615,38.54,16260.0
+"Model 2: DecisionTree (max_depth=5, leaf=20)",0.8293 ± 0.0103,0.6111,0.37,0.8274,0.6166,0.0274,0.7674,0.6048,40.81,16200.0
+"Model 3: MLPClassifier (32,) Early Stopping (P13)",0.8398 ± 0.0077,0.651,3.34,0.8442,0.6385,0.0256,0.7326,0.622,35.98,16660.0
+Model 4 (Final): GradientBoosting Tuned (P12),0.8495 ± 0.0132,0.6672,2.03,0.8455,0.6578,0.014,0.7727,0.6235,39.25,15480.0

@@ -1,0 +1,272 @@
+{
+  "experiment_id": "uas_p14_end_to_end_nested_cv_v2",
+  "student": "Sayyid Nur Sabiq (241730056)",
+  "problem_framing": "Klasifikasi Status Churn Pelanggan Berdasarkan Karakteristik pada Dataset Snapshot",
+  "dataset": {
+    "path": "data/raw/Telco-Customer-Churn.csv",
+    "sha256": "88BE4B93FBE0CC83421AF1C503794C97C342ECA914C1576DB7C276E61D61358A",
+    "source_used": "local_file (Telco-Customer-Churn.csv)",
+    "rows": 7043,
+    "columns": 21
+  },
+  "validation": {
+    "primary_protocol": "Nested CV (5-fold Stratified outer x 3-fold Stratified inner)",
+    "tuning_budget": "12 kandidat per model aktif (DummyClassifier untuned)",
+    "holdout_protocol": "Historical Holdout Evaluation (X_test_final, N=1.409, P11-P13)",
+    "random_state": 42
+  },
+  "simulation_assumptions": {
+    "cost_fp_usd": 20.0,
+    "cost_fn_usd": 120.0,
+    "crm_capacity_max_pct": 40.0,
+    "threshold_selection_method": "OOF inner cross-validation pada setiap outer-training fold",
+    "historical_reference_threshold": 0.3
+  },
+  "top_nested_cv_model": "GradientBoostingClassifier",
+  "best_params_per_model_fold": {
+    "dummy": [
+      {
+        "outer_fold": 1,
+        "inner_auc": 0.5,
+        "params": {
+          "strategy": "most_frequent"
+        }
+      },
+      {
+        "outer_fold": 2,
+        "inner_auc": 0.5,
+        "params": {
+          "strategy": "most_frequent"
+        }
+      },
+      {
+        "outer_fold": 3,
+        "inner_auc": 0.5,
+        "params": {
+          "strategy": "most_frequent"
+        }
+      },
+      {
+        "outer_fold": 4,
+        "inner_auc": 0.5,
+        "params": {
+          "strategy": "most_frequent"
+        }
+      },
+      {
+        "outer_fold": 5,
+        "inner_auc": 0.5,
+        "params": {
+          "strategy": "most_frequent"
+        }
+      }
+    ],
+    "logreg": [
+      {
+        "outer_fold": 1,
+        "inner_auc": 0.8444799664404526,
+        "params": {
+          "clf__C": 50.0
+        }
+      },
+      {
+        "outer_fold": 2,
+        "inner_auc": 0.8498998472771446,
+        "params": {
+          "clf__C": 50.0
+        }
+      },
+      {
+        "outer_fold": 3,
+        "inner_auc": 0.8457427142418688,
+        "params": {
+          "clf__C": 50.0
+        }
+      },
+      {
+        "outer_fold": 4,
+        "inner_auc": 0.8409534643319141,
+        "params": {
+          "clf__C": 50.0
+        }
+      },
+      {
+        "outer_fold": 5,
+        "inner_auc": 0.8435026923662177,
+        "params": {
+          "clf__C": 10.0
+        }
+      }
+    ],
+    "dt": [
+      {
+        "outer_fold": 1,
+        "inner_auc": 0.8238612215181761,
+        "params": {
+          "clf__max_depth": 5,
+          "clf__min_samples_leaf": 40
+        }
+      },
+      {
+        "outer_fold": 2,
+        "inner_auc": 0.8239046302375796,
+        "params": {
+          "clf__max_depth": 5,
+          "clf__min_samples_leaf": 20
+        }
+      },
+      {
+        "outer_fold": 3,
+        "inner_auc": 0.8220349739585716,
+        "params": {
+          "clf__max_depth": 5,
+          "clf__min_samples_leaf": 40
+        }
+      },
+      {
+        "outer_fold": 4,
+        "inner_auc": 0.8179904770247622,
+        "params": {
+          "clf__max_depth": 6,
+          "clf__min_samples_leaf": 40
+        }
+      },
+      {
+        "outer_fold": 5,
+        "inner_auc": 0.8237212340412121,
+        "params": {
+          "clf__max_depth": 5,
+          "clf__min_samples_leaf": 40
+        }
+      }
+    ],
+    "mlp": [
+      {
+        "outer_fold": 1,
+        "inner_auc": 0.8425355719380464,
+        "params": {
+          "clf__alpha": 0.0005,
+          "clf__hidden_layer_sizes": [
+            64
+          ],
+          "clf__learning_rate_init": 0.003
+        }
+      },
+      {
+        "outer_fold": 2,
+        "inner_auc": 0.8479018223300132,
+        "params": {
+          "clf__alpha": 0.0005,
+          "clf__hidden_layer_sizes": [
+            64
+          ],
+          "clf__learning_rate_init": 0.001
+        }
+      },
+      {
+        "outer_fold": 3,
+        "inner_auc": 0.8428428162627744,
+        "params": {
+          "clf__alpha": 0.005,
+          "clf__hidden_layer_sizes": [
+            64
+          ],
+          "clf__learning_rate_init": 0.003
+        }
+      },
+      {
+        "outer_fold": 4,
+        "inner_auc": 0.8375049426084068,
+        "params": {
+          "clf__alpha": 0.0005,
+          "clf__hidden_layer_sizes": [
+            64
+          ],
+          "clf__learning_rate_init": 0.003
+        }
+      },
+      {
+        "outer_fold": 5,
+        "inner_auc": 0.8412343817753302,
+        "params": {
+          "clf__alpha": 0.005,
+          "clf__hidden_layer_sizes": [
+            64
+          ],
+          "clf__learning_rate_init": 0.003
+        }
+      }
+    ],
+    "gb": [
+      {
+        "outer_fold": 1,
+        "inner_auc": 0.8467657734152182,
+        "params": {
+          "clf__learning_rate": 0.1,
+          "clf__max_depth": 2,
+          "clf__n_estimators": 80
+        }
+      },
+      {
+        "outer_fold": 2,
+        "inner_auc": 0.8517132142918729,
+        "params": {
+          "clf__learning_rate": 0.1,
+          "clf__max_depth": 2,
+          "clf__n_estimators": 80
+        }
+      },
+      {
+        "outer_fold": 3,
+        "inner_auc": 0.8487434270400898,
+        "params": {
+          "clf__learning_rate": 0.05,
+          "clf__max_depth": 2,
+          "clf__n_estimators": 120
+        }
+      },
+      {
+        "outer_fold": 4,
+        "inner_auc": 0.8428468024059192,
+        "params": {
+          "clf__learning_rate": 0.1,
+          "clf__max_depth": 3,
+          "clf__n_estimators": 50
+        }
+      },
+      {
+        "outer_fold": 5,
+        "inner_auc": 0.8461590343992919,
+        "params": {
+          "clf__learning_rate": 0.1,
+          "clf__max_depth": 2,
+          "clf__n_estimators": 120
+        }
+      }
+    ]
+  },
+  "convergence_warnings_count": 0,
+  "convergence_warnings_detail": [],
+  "generated_figures": [
+    "01_target_distribution.png",
+    "02_missing_values.png",
+    "03_nested_cv_comparison.png",
+    "04_roc_curve.png",
+    "05_precision_recall_curve.png",
+    "06_calibration_curve.png",
+    "07_confusion_matrix.png",
+    "08_threshold_cost_analysis.png",
+    "09_subgroup_performance.png",
+    "10_error_analysis.png"
+  ],
+  "environment": {
+    "python": "3.14.5",
+    "numpy": "2.4.4",
+    "pandas": "3.0.6",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.17.1",
+    "matplotlib": "3.10.9",
+    "seaborn": "0.13.2"
+  },
+  "status": "completed"
+}

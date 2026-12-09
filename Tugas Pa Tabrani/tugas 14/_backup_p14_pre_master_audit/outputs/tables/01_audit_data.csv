@@ -1,0 +1,6 @@
+Pemeriksaan,Nilai,Catatan
+Jumlah baris & kolom dataset mentah,7043 baris x 21 kolom,customerID dibuang sebelum pemodelan (tersisa 19 fitur + 1 target).
+Missing value TotalCharges (tenure=0),11,Diimputasi median di dalam ColumnTransformer pada setiap fold latih.
+Duplikat baris penuh (dengan customerID),0,0 ID pelanggan ganda.
+Duplikat fitur + label (tanpa customerID),22,Profil layanan identik pada pelanggan baru (tenure=1).
+Baris X_test_final identik fitur dengan X_dev,13,Holdout ROC-AUC GB semua (N=1.409)=0.8455; tanpa 13 baris=0.8457.

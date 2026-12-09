@@ -1,0 +1,12 @@
+# Kebutuhan Lingkungan Proyek End-to-End Pertemuan 14 (Telco Customer Churn)
+# Diuji penuh pada Python 3.14.5 (minimum kompatibel Python >= 3.10)
+numpy==2.4.4
+pandas==3.0.6
+scikit-learn==1.9.1
+scipy==1.17.1
+matplotlib==3.10.9
+seaborn==0.13.2
+pytest==9.2.0
+nbformat==5.11.1
+nbclient==0.11.0
+ipykernel==7.4.0

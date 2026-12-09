@@ -1,0 +1,4 @@
+Case_ID_Anonim,Tipe_Kasus,Actual_Churn,Pred_Prob,Threshold_Dipakai,Contract,tenure_bln,MonthlyCharges,InternetService,SeniorCitizen,Kemungkinan_Penyebab
+CASE_FP_01,False Positive (High-Confidence),0,0.8842,0.27,Month-to-month,1,84.6,Fiber optic,0,Profil kontrak bulanan + Fiber optic + tagihan tinggi memicu skor tinggi meski pelanggan aktual loyal (tidak churn).
+CASE_FN_01,False Negative (Missed Churn),1,0.0196,0.27,Two year,53,19.75,No,0,Kontrak jangka panjang / tenure tinggi menekan probabilitas model meskipun pelanggan tetap mengalami churn.
+CASE_AMB_01,Borderline / Ambigu Dekat Threshold,0,0.28,0.28,Month-to-month,8,49.55,DSL,0,Sinyal campuran antara fitur penahan (tenure/kontrak) dan fitur pemicu membuat probabilitas tepat di batas keputusan.

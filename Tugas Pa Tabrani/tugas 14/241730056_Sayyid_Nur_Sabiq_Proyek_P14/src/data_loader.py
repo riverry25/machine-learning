@@ -1,0 +1,200 @@
+"""Modul pemuatan, verifikasi checksum, audit kualitas data, dan pembagian dataset."""
+
+from __future__ import annotations
+
+import hashlib
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+
+from src.config import (
+    CAT_COLS,
+    IDENTIFIER_COL,
+    NUM_COLS,
+    RAW_DATA_PATH,
+    SEED,
+    TARGET_COL,
+    TEST_SIZE,
+    URL_IBM_GITHUB,
+)
+
+REQUIRED_COLUMNS: list[str] = [IDENTIFIER_COL, *NUM_COLS, *CAT_COLS, TARGET_COL]
+
+
+def compute_sha256(file_path: Path) -> str:
+    """Menghitung hash SHA-256 berkas lokal untuk verifikasi integritas."""
+    digest = hashlib.sha256()
+    with file_path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest().upper()
+
+
+def load_raw_dataset(
+    raw_path: Path | str = RAW_DATA_PATH,
+    allow_download: bool = True,
+) -> tuple[pd.DataFrame, str, str]:
+    """Memuat data mentah read-only tanpa mengubah berkas asli di disk."""
+    path = Path(raw_path)
+    if path.exists():
+        df_raw = pd.read_csv(path)
+        source_used = f"local_file ({path.name})"
+    elif allow_download:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(URL_IBM_GITHUB) as resp:
+            path.write_bytes(resp.read())
+        df_raw = pd.read_csv(path)
+        source_used = f"downloaded_raw_bytes_from_ibm_github ({URL_IBM_GITHUB})"
+    else:
+        raise FileNotFoundError(f"Dataset mentah tidak ditemukan di: {path}")
+
+    missing_cols = [col for col in REQUIRED_COLUMNS if col not in df_raw.columns]
+    if missing_cols:
+        raise ValueError(f"Kolom wajib tidak ditemukan pada dataset: {missing_cols}")
+
+    sha256_hash = compute_sha256(path)
+
+    df_work = df_raw.copy()
+    df_work["TotalCharges"] = pd.to_numeric(
+        df_work["TotalCharges"].astype(str).str.strip(),
+        errors="coerce",
+    )
+    return df_work, source_used, sha256_hash
+
+
+def split_dataset(
+    df_work: pd.DataFrame,
+    seed: int = SEED,
+    test_size: float = TEST_SIZE,
+) -> tuple[pd.DataFrame, pd.Series, pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
+    """Membagi dataset secara stratified 80/20 sebelum transformasi apapun."""
+    valid_labels = {"Yes", "No"}
+    observed_labels = set(df_work[TARGET_COL].dropna().unique())
+    if not observed_labels.issubset(valid_labels):
+        raise ValueError(f"Label target tidak valid ditemukan: {observed_labels - valid_labels}")
+
+    X = df_work.drop(columns=[IDENTIFIER_COL, TARGET_COL]).copy()
+    y = (df_work[TARGET_COL] == "Yes").astype(int)
+
+    X_dev, X_test_final, y_dev, y_test_final = train_test_split(
+        X,
+        y,
+        test_size=test_size,
+        random_state=seed,
+        stratify=y,
+    )
+    return X, y, X_dev, X_test_final, y_dev, y_test_final
+
+
+def build_data_dictionary(df_work: pd.DataFrame) -> pd.DataFrame:
+    """Menyusun kamus data otomatis untuk seluruh kolom dataset."""
+    rows: list[dict[str, Any]] = []
+    for col in df_work.columns:
+        if col == IDENTIFIER_COL:
+            role = "Identifier (dibuang sebelum pemodelan)"
+        elif col == TARGET_COL:
+            role = "Target biner (Yes=1, No=0)"
+        elif col in NUM_COLS:
+            role = "Fitur numerik"
+        else:
+            role = "Fitur kategorikal"
+
+        rows.append(
+            {
+                "Kolom": col,
+                "Tipe_Data": str(df_work[col].dtype),
+                "Peran": role,
+                "Jumlah_Unique": int(df_work[col].nunique(dropna=True)),
+                "Jumlah_Missing": int(df_work[col].isna().sum()),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def audit_dataset_quality(
+    df_work: pd.DataFrame,
+    X_dev: pd.DataFrame,
+    X_test_final: pd.DataFrame,
+) -> pd.DataFrame:
+    """Melakukan audit menyeluruh: ukuran, missing value, duplikasi, konflik label, dan outlier."""
+    feature_cols = [c for c in df_work.columns if c not in (IDENTIFIER_COL, TARGET_COL)]
+
+    full_dups = int(df_work.duplicated().sum())
+    feat_label_dups = int(df_work.drop(columns=[IDENTIFIER_COL]).duplicated().sum())
+    feat_only_dups = int(df_work.duplicated(subset=feature_cols).sum())
+
+    label_counts_per_profile = df_work.groupby(feature_cols, dropna=False)[TARGET_COL].nunique()
+    conflicting_profiles = int((label_counts_per_profile > 1).sum())
+    conflicting_rows = int(
+        df_work.merge(
+            label_counts_per_profile[label_counts_per_profile > 1].reset_index()[feature_cols],
+            on=feature_cols,
+            how="inner",
+        ).shape[0]
+    )
+
+    dev_tuples = set(X_dev.itertuples(index=False, name=None))
+    overlap_holdout_count = int(
+        sum(row in dev_tuples for row in X_test_final.itertuples(index=False, name=None))
+    )
+
+    # Audit outlier IQR pada fitur kontinu (tenure, MonthlyCharges, TotalCharges)
+    outlier_notes: list[str] = []
+    total_iqr_outliers = 0
+    for col in ["tenure", "MonthlyCharges", "TotalCharges"]:
+        series = df_work[col].dropna()
+        q1, q3 = np.percentile(series, [25, 75])
+        iqr = q3 - q1
+        lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+        n_out = int(((series < lower) | (series > upper)).sum())
+        total_iqr_outliers += n_out
+        outlier_notes.append(f"{col}:{n_out}")
+
+    missing_tc = int(df_work["TotalCharges"].isna().sum())
+    missing_tc_tenure0 = int(df_work.loc[df_work["TotalCharges"].isna(), "tenure"].eq(0).sum())
+
+    rows = [
+        {
+            "Aspek_Audit": "Dimensi dataset mentah",
+            "Hasil": f"{df_work.shape[0]} baris x {df_work.shape[1]} kolom",
+            "Catatan": "1.869 Churn=Yes (26,54%), 5.174 Churn=No (73,46%); 19 fitur + 1 ID + 1 target.",
+        },
+        {
+            "Aspek_Audit": "Nilai hilang TotalCharges",
+            "Hasil": f"{missing_tc} baris (semua tenure=0: {missing_tc_tenure0}/{missing_tc})",
+            "Catatan": "Diimputasi di dalam Pipeline (sensitivitas median vs 0.0 diuji di Tabel 03).",
+        },
+        {
+            "Aspek_Audit": "Duplikasi baris penuh (termasuk customerID)",
+            "Hasil": str(full_dups),
+            "Catatan": "Tidak ada customerID ganda.",
+        },
+        {
+            "Aspek_Audit": "Duplikasi profil fitur + label (tanpa customerID)",
+            "Hasil": str(feat_label_dups),
+            "Catatan": "Kombinasi fitur + label berulang pada pelanggan berprofil identik.",
+        },
+        {
+            "Aspek_Audit": "Duplikasi profil fitur (mengabaikan label)",
+            "Hasil": str(feat_only_dups),
+            "Catatan": (
+                f"Mencakup {conflicting_profiles} profil berbeda label "
+                f"({conflicting_rows} baris); menunjukkan batas diskriminasi fitur."
+            ),
+        },
+        {
+            "Aspek_Audit": "Kemiripan profil X_test_final dengan X_dev",
+            "Hasil": str(overlap_holdout_count),
+            "Catatan": "Split 80/20 P10-P13 dipertahankan untuk konsistensi perbandingan historis.",
+        },
+        {
+            "Aspek_Audit": "Outlier numerik (aturan 1.5x IQR)",
+            "Hasil": str(total_iqr_outliers),
+            "Catatan": "Distribusi per kolom kontinu: " + ", ".join(outlier_notes) + ".",
+        },
+    ]
+    return pd.DataFrame(rows)

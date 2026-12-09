@@ -1,0 +1,11 @@
+{
+  "seed": 42,
+  "source": "c:\\fadli\\smt5\\sabiq\\machine-learning\\Tugas Pa Tabrani\\tugas 14\\241730056_Sayyid_Nur_Sabiq_Proyek_P14\\data\\raw\\Telco-Customer-Churn.csv",
+  "total_rows": 7043,
+  "n_features_raw": 19,
+  "x_dev_rows": 5634,
+  "x_dev_churn_rate": 0.265353,
+  "x_test_final_rows": 1409,
+  "x_test_final_churn_rate": 0.265436,
+  "note_holdout": "Holdout Historis P11-P13 (tidak dipakai untuk tuning maupun pemilihan model)."
+}

@@ -1,0 +1,6 @@
+Model,ROC-AUC Mean,ROC-AUC Std,PR-AUC Mean,F1 Mean,Recall Mean,Precision Mean,Balanced Accuracy,Fit Time,Brier Mean,LogLoss Mean,ECE Mean,Total_5Fold_Time_Sec
+DummyClassifier (Baseline Majority),0.5,0.0,0.2654,0.0,0.0,0.0,0.5,0.131,0.2654,9.165,0.2654,0.66
+LogisticRegression,0.8463,0.0144,0.6607,0.5974,0.5498,0.6552,0.7226,2.0,0.1349,0.4165,0.0298,10.0
+DecisionTreeClassifier,0.8283,0.0116,0.6118,0.5442,0.4769,0.6352,0.6891,1.706,0.1421,0.4647,0.03,8.53
+MLPClassifier (Early Stopping),0.8452,0.013,0.6574,0.5906,0.5351,0.661,0.718,12.388,0.1354,0.4176,0.0304,61.94
+GradientBoostingClassifier,0.8479,0.0138,0.6635,0.5826,0.5077,0.6848,0.7113,12.184,0.1345,0.4145,0.0313,60.92

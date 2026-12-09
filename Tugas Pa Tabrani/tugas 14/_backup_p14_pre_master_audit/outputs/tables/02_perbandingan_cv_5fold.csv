@@ -1,0 +1,6 @@
+Model,CV_Train_ROC_AUC,CV_Val_ROC_AUC,CV_ROC_AUC_Std,Gap_Train_Val,CV_PR_AUC,CV_Brier,CV_LogLoss,CV_F1_t05,CV_Recall_t05,Fit1_Median_dtk,CV5_Median_dtk,CV5_Min_Max_dtk
+Baseline: DummyClassifier (Majority),0.5,0.5,0.0,0.0,0.2654,0.2654,9.5643,0.0,0.0,0.034,0.32,[0.32-0.36]
+Model 1: LogisticRegression (P11 Terkalibrasi),0.8495,0.8461,0.0125,0.0034,0.6614,0.1351,0.4167,0.5933,0.5438,0.061,0.48,[0.48-0.49]
+"Model 2: DecisionTree (max_depth=5, leaf=20)",0.8502,0.8293,0.0103,0.0209,0.6111,0.1417,0.4759,0.5684,0.5258,0.045,0.37,[0.37-0.38]
+"Model 3: MLPClassifier (32,) Early Stopping (P13)",0.8517,0.8398,0.0077,0.0119,0.651,0.1381,0.4244,0.5884,0.5378,0.926,3.34,[3.33-3.36]
+Model 4 (Final): GradientBoosting Tuned (P12),0.8624,0.8495,0.0132,0.0129,0.6672,0.1339,0.4129,0.585,0.5124,0.445,2.03,[2.03-2.05]

@@ -1,0 +1,12 @@
+{
+  "seed": 42,
+  "source": "local_file (Telco-Customer-Churn.csv)",
+  "raw_csv_sha256": "88BE4B93FBE0CC83421AF1C503794C97C342ECA914C1576DB7C276E61D61358A",
+  "total_rows": 7043,
+  "n_features_raw": 19,
+  "x_dev_rows": 5634,
+  "x_dev_churn_rate": 0.265353,
+  "x_test_final_rows": 1409,
+  "x_test_final_churn_rate": 0.265436,
+  "holdout_note": "Historical Holdout Evaluation (sudah pernah diperiksa pada P11-P13; tidak dipakai untuk tuning)."
+}
