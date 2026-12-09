@@ -1,22 +1,19 @@
 # Changelog — Proyek UAS Pertemuan 14
 
-## v3.0.0 — 2026-12-09 (Penyelesaian 13 Temuan Audit Eksternal Siklus 2)
-- **A01 (Distribusi Dataset):** Memastikan `data/raw/Telco-Customer-Churn.csv` mutlak dikecualikan dari `dist/241730056_Sayyid_Nur_Sabiq_Proyek_P14.zip` dengan verifikasi programatik `assert` dan `ZipFile.testzip()`.
-- **A02 (Konteks Penggunaan):** Mengubah ruang lingkup di seluruh dokumentasi (`README.md`, `MODEL_CARD.md`, `article/`, `docs/`, notebook) dari penyusunan daftar retensi CRM menjadi **analisis klasifikasi status *churn* historis dan eksperimen akademik simulasi *threshold* biaya asimetris** (merujuk dokumentasi resmi IBM).
-- **A03 (Validasi Checksum):** Menambahkan validasi aktif *checksum* `SHA-256` kanonis (normalisasi CRLF→LF) di `src/data_loader.py` terhadap `16320C9C...`, melempar `ValueError` bila berkas termodifikasi, serta mencatat *raw hash* dan *canonical hash* secara terpisah.
-- **A04 (Seleksi Threshold Bebas Tuning):** Mengganti `cross_val_predict` pasca-`GridSearchCV` dengan **internal stratified calibration split (`20%` dari `outer-training`)** yang benar-benar terpisah dari `GridSearchCV` (`80%`) maupun `outer-validation`.
-- **A05 (Klaim Kepatuhan C04):** Memperbarui `evidence_chain.csv` dan naskah hasil secara programatik agar melaporkan realisasi *Flag Rate* *outer-validation* secara jujur (`GradientBoosting = 40,17%` sedikit melampaui `40%`, `LogisticRegression = 39,88% <= 40%` dan biaya simulasi lebih rendah `$58.020` vs `$58.480`).
-- **A06 (Rentang Threshold & Fallback):** Memperluas `THRESHOLD_GRID` ke rentang penuh **`[0.00, 1.00]`** (langkah `0.01`) dan menambahkan uji unit bahwa *fallback* benar-benar memilih *flag rate* minimum yang dapat dicapai.
-- **A07 (Penamaan Waktu Komputasi):** Memisahkan kolom waktu menjadi **`Total Selection/Training Time (s/fold)`** dan **`Final Refit Time (s/fold)`**.
-- **A08 (Minimum Python):** Memperbaiki minimum Python menjadi **`>= 3.11`** (mengikuti syarat `numpy 2.4.4`, `pandas 3.0.6`, `scikit-learn 1.9.1`) dengan lingkungan uji terpin `Python 3.14.5`.
-- **A09 (Sanitasi Path Test Report):** Menyaring seluruh *absolute path* komputer lokal dari `outputs/logs/final_test_report.txt`.
-- **A10 (Ekspansi Unit Test):** Menambah 3 unit test baru (`13` total) yang langsung menguji `run_nested_cross_validation()` pada subset mini berstrata, verifikasi *disjointness* split, penolakan *checksum* rusak, dan normalisasi CRLF/LF.
-- **A11 (Kasus Error):** Mengubah kolom `Kemungkinan_Penyebab` menjadi `Profil_Teramati_dan_Hipotesis_Kualitatif` dengan penegasan bukan hasil SHAP/koefisien.
-- **A12 (Visual Threshold):** Memisahkan garis *sweep* global *pooled OOF* dengan penanda bintang **Realisasi Kebijakan Per-Fold Aktual** pada `08_threshold_cost_analysis.png` serta melabeli *median threshold* sekadar ringkasan visual.
-- **A13 (Audit Report):** Menambahkan bagian resolusi pasca-revisi lengkap (`A01`–`A22` dan `R01`–`R13`) di `AUDIT_REPORT.md`.
+## v4.0.0 — 2026-12-09 (Penyelesaian Temuan Audit Siklus 3 — Final Submission Ready)
+- **P0 (Pengemasan & `.gitignore`):** Menambahkan `data/raw/*.csv` dan `data/raw/*.part` ke `.gitignore`; menambahkan skrip pengemasan resmi `scripts/package_submission.py` di dalam repositori lengkap dengan unit test verifikasi pengecualian CSV dan sanitasi path lokal.
+- **P1 (Sitasi Inline Artikel):** Menambahkan sitasi inline lengkap (`[@ibm_telco_churn_repo]`, `[@pedregosa2011scikit]`, `[@sculley2015hidden]`, `[@grinsztajn2022tree]`, `[@tabrani_modul_p14]`) pada `article/metode.md` dan `article/hasil.md` beserta bagian `Daftar Pustaka`.
+- **P1 (Konsistensi Model Threshold vs Evaluasi):** Menghilangkan refit ulang pada `X_thr_cal` di `src/nested_cv.py` dan `_evaluate_historical_holdout()` sehingga model yang sama persis (`fold_model`) dipakai saat memilih *threshold* `t_k` sekaligus mengevaluasi *outer-validation* (menghindari pergeseran distribusi skor akibat refit).
+- **P1 (Kepatuhan Batas 40% Per-Fold):** Menambahkan kolom `Flag_Rate_Min_Pct`, `Flag_Rate_Max_Pct`, dan `Folds_Within_40Pct` pada `05b_threshold_operations_summary.csv` serta menyatakan secara eksplisit di `evidence_chain.csv`, `article/hasil.md`, dan `MODEL_CARD.md` bahwa rata-rata lintas fold bukan jaminan batas terpenuhi pada setiap fold (`GB 1/5` fold, `LogReg 2/5` fold; referensi `t=0,30` patuh `5/5` fold).
+- **P2 (Notebook Kanonik Tunggal):** Menghapus duplikasi `notebooks/02_final_end_to_end.ipynb` sehingga `241730056_Sayyid_Nur_Sabiq_Proyek_P14/241730056_Sayyid_Nur_Sabiq_P14_TugasML.ipynb` menjadi satu-satunya notebook final kanonik (didampingi `notebooks/01_exploratory_data_analysis.ipynb`), dengan catatan waktu sebagai benchmark bergantung lingkungan/run.
+- **P2 (Robustness Loader):** Menambahkan penolakan eksplisit target `NaN` pada `split_dataset()` dan unduhan atomik via `.part` pada `load_raw_dataset()` (dibersihkan otomatis bila checksum gagal).
+- **P2 (Label Metrik AP & Sanitasi):** Menyeragamkan label `Average Precision (AP)` (`average_precision_score`) di seluruh tabel, grafik, dan naskah; memastikan `outputs/logs/final_test_report.txt` bersih dari path mesin lokal; memperluas `pytest` menjadi `16` tes.
+
+## v3.0.0 — 2026-12-09 (Penyelesaian 13 Temuan Audit Siklus 2)
+- Konteks penggunaan historis *snapshot*, validasi checksum kanonis LF, *internal calibration split* `20%`, rentang threshold `[0.00, 1.00]`, pemisahan metrik waktu, Python `>= 3.11`, sanitasi test report, hipotesis kualitatif kasus error, pemisahan visual sweep global vs realisasi per-fold.
 
 ## v2.0.0 — 2026-12-09 (Audit Awal & Refactoring Nested CV)
-- Mengubah prediksi prospektif ke klasifikasi *snapshot*, menerapkan Nested CV `5 × 3` dengan 12 kandidat per model aktif, menghapus label palsu `"LogisticRegression Terkalibrasi"`, memodularisasi `src/`, menambahkan 10 gambar dan 10 unit test awal.
+- Nested CV `5 × 3`, 12 kandidat per model aktif, penghapusan klaim `"LogisticRegression Terkalibrasi"`, modularisasi `src/`, 10 grafik, dan 10 unit test awal.
 
 ## v1.0.0 — Pra-Audit (Cadangan `_backup_p14_pre_master_audit`)
-- Penyatuan awal P01–P13 dengan simple 5-fold CV, parameter ter-tuning P12, dan threshold `t=0,30` P11.
+- Penyatuan awal P01–P13 dengan simple 5-fold CV, parameter P12, dan threshold `t=0,30` P11.

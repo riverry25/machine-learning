@@ -1,4 +1,4 @@
-"""Implementasi Nested Cross-Validation (5-Fold Outer x 3-Fold Inner) dengan split threshold terpisah."""
+"""Implementasi Nested CV (5-Fold Outer x 3-Fold Inner) dengan model konsisten untuk threshold & evaluasi."""
 
 from __future__ import annotations
 
@@ -53,14 +53,15 @@ def run_nested_cross_validation(
     numeric_impute_strategy: str = "median",
     model_keys: list[str] | None = None,
 ) -> NestedCVOutputs:
-    """Menjalankan Nested CV lengkap dengan split khusus seleksi threshold di dalam outer-training.
+    """Menjalankan Nested CV di mana model yang dikalibrasi thresholdnya identik dengan model yang dievaluasi.
 
-    Prosedur per outer fold (bebas leakage dari outer-val maupun dari proses tuning):
-    1. Pisahkan outer-train menjadi:
+    Prosedur per outer fold (bebas leakage & tanpa pergeseran distribusi skor akibat refit ulang):
+    1. Pisahkan outer-train secara berstrata menjadi dua himpunan saling lepas:
        - X_tune_tr (80% outer-train): dipakai untuk GridSearchCV inner_splits-fold (12 kandidat).
-       - X_thr_cal (20% outer-train): TIDAK disentuh GridSearchCV; dipakai untuk memilih threshold t_k.
-    2. Refit clone(best_estimator) pada penuh X_outer_train untuk evaluasi outer-validation.
-    3. Catat secara terpisah Total Selection/Training Time per Outer Fold dan Final Refit Time.
+       - X_thr_cal (20% outer-train): tidak disentuh GridSearchCV; dipakai mengunci threshold t_k.
+    2. Model terbaik hasil GridSearchCV pada X_tune_tr (cal_model) dipertahankan TANPA refit
+       pada X_thr_cal sehingga distribusi skor saat memilih t_k identik dengan saat mengevaluasi X_outer_val.
+    3. Catat terpisah Total Selection/Training Time (s/fold) dan Single Best Fit Time (s/fold).
     """
     y_dev_arr = np.asarray(y_dev, dtype=int)
     outer_cv = StratifiedKFold(n_splits=outer_splits, shuffle=True, random_state=seed)
@@ -80,7 +81,6 @@ def run_nested_cross_validation(
 
     outer_indices = list(outer_cv.split(X_dev, y_dev_arr))
 
-    # Precompute & audit disjointness antara X_tune_tr, X_thr_cal, dan X_outer_val
     nested_splits: list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
     for fold_idx, (train_idx, val_idx) in enumerate(outer_indices, start=1):
         tune_rel, cal_rel = train_test_split(
@@ -107,6 +107,7 @@ def run_nested_cross_validation(
                 "n_threshold_cal": int(len(cal_idx)),
                 "n_outer_val": int(len(val_idx)),
                 "disjoint_verified": True,
+                "eval_uses_same_model_as_threshold_cal": True,
             }
         )
 
@@ -118,11 +119,9 @@ def run_nested_cross_validation(
         fold_metrics_selected: list[dict[str, Any]] = []
         fold_metrics_hist030: list[dict[str, Any]] = []
         fold_total_times: list[float] = []
-        fold_refit_times: list[float] = []
+        fold_single_fit_times: list[float] = []
 
-        for fold_idx, (train_idx, tune_idx, cal_idx, val_idx) in enumerate(nested_splits, start=1):
-            X_tr_full = X_dev.iloc[train_idx]
-            y_tr_full = y_dev_arr[train_idx]
+        for fold_idx, (_train_idx, tune_idx, cal_idx, val_idx) in enumerate(nested_splits, start=1):
             X_tune = X_dev.iloc[tune_idx]
             y_tune = y_dev_arr[tune_idx]
             X_cal = X_dev.iloc[cal_idx]
@@ -146,16 +145,19 @@ def run_nested_cross_validation(
                         refit=True,
                     )
                     search.fit(X_tune, y_tune)
-                    cal_model = search.best_estimator_
+                    fold_model = search.best_estimator_
                     chosen_params = dict(search.best_params_)
                     inner_cv_auc = float(search.best_score_)
+                    elapsed_single_fit = float(search.refit_time_)
                 else:
-                    cal_model = clone(base_pipe).fit(X_tune, y_tune)
+                    t_fit = time.perf_counter()
+                    fold_model = clone(base_pipe).fit(X_tune, y_tune)
+                    elapsed_single_fit = time.perf_counter() - t_fit
                     chosen_params = {"strategy": "most_frequent"}
                     inner_cv_auc = 0.5000
 
-                # Seleksi threshold menggunakan split X_cal yang benar-benar terpisah dari GridSearchCV
-                cal_probs = cal_model.predict_proba(X_cal)[:, 1]
+                # Seleksi threshold menggunakan model yang IDENTIK (fold_model) pada split X_cal terpisah
+                cal_probs = fold_model.predict_proba(X_cal)[:, 1]
                 thr_sel = select_threshold_from_calibration_split(
                     y_cal=y_cal,
                     cal_probs=cal_probs,
@@ -164,15 +166,9 @@ def run_nested_cross_validation(
                     cost_fn=SIMULATION_COST_FN_USD,
                 )
 
-                # Refit satu model terbaik pada penuh outer-training X_tr_full
-                t_refit_start = time.perf_counter()
-                final_fold_model = clone(cal_model)
-                final_fold_model.fit(X_tr_full, y_tr_full)
-                elapsed_refit = time.perf_counter() - t_refit_start
-
             elapsed_total = time.perf_counter() - t_total_start
             fold_total_times.append(elapsed_total)
-            fold_refit_times.append(elapsed_refit)
+            fold_single_fit_times.append(elapsed_single_fit)
 
             conv_count = sum(1 for w in caught_warnings if issubclass(w.category, ConvergenceWarning))
             if conv_count > 0:
@@ -185,7 +181,8 @@ def run_nested_cross_validation(
                     }
                 )
 
-            prob_va = final_fold_model.predict_proba(X_va)[:, 1]
+            # Evaluasi pada X_outer_val menggunakan fold_model yang sama (tanpa refit pada X_cal)
+            prob_va = fold_model.predict_proba(X_va)[:, 1]
             oof_probs[val_idx] = prob_va
             oof_thr_selected[val_idx] = thr_sel.selected_threshold
 
@@ -204,7 +201,7 @@ def run_nested_cross_validation(
                     "Outer_Fold": fold_idx,
                     "Inner_Best_ROC_AUC": round(inner_cv_auc, 4),
                     "Outer_ROC_AUC": round(m_def["ROC_AUC"], 4),
-                    "Outer_PR_AUC": round(m_def["PR_AUC"], 4),
+                    "Outer_Average_Precision": round(m_def["Average_Precision"], 4),
                     "Outer_Brier": round(m_def["Brier_Score"], 4),
                     "Outer_LogLoss": round(m_def["Log_Loss"], 4),
                     "Outer_ECE": round(m_def["ECE_10Bin"], 4),
@@ -218,11 +215,12 @@ def run_nested_cross_validation(
                     "F1_Selected": round(m_sel["F1_Score"], 4),
                     "Recall_Selected": round(m_sel["Recall"], 4),
                     "Flag_Rate_Selected_Pct": round(m_sel["Flag_Rate_Pct"], 2),
+                    "Within_40Pct_This_Fold": bool(m_sel["Flag_Rate_Pct"] <= CRM_CAPACITY_MAX_PCT),
                     "Sim_Cost_Selected_USD": round(m_sel["Expected_Cost_USD"], 2),
                     "Sim_Cost_t050_USD": round(m_def["Expected_Cost_USD"], 2),
                     "Sim_Cost_Hist_t030_USD": round(m_hist["Expected_Cost_USD"], 2),
                     "Total_Selection_Training_Time_Sec": round(elapsed_total, 3),
-                    "Final_Refit_Time_Sec": round(elapsed_refit, 3),
+                    "Single_Best_Fit_Time_Sec": round(elapsed_single_fit, 3),
                     "Best_Params": str(chosen_params),
                 }
             )
@@ -246,6 +244,7 @@ def run_nested_cross_validation(
                         "Recall": round(m_obj["Recall"], 4),
                         "F1": round(m_obj["F1_Score"], 4),
                         "Flag_Rate_Pct": round(m_obj["Flag_Rate_Pct"], 2),
+                        "Within_40Pct_Cap": bool(m_obj["Flag_Rate_Pct"] <= CRM_CAPACITY_MAX_PCT),
                         "Expected_Cost_USD": round(m_obj["Expected_Cost_USD"], 2),
                         "Simulated_Cap_Pct": CRM_CAPACITY_MAX_PCT,
                     }
@@ -256,7 +255,7 @@ def run_nested_cross_validation(
         best_params_log[spec.key] = fold_best_params
 
         aucs = [m["ROC_AUC"] for m in fold_metrics_default]
-        prs = [m["PR_AUC"] for m in fold_metrics_default]
+        aps = [m["Average_Precision"] for m in fold_metrics_default]
         f1s = [m["F1_Score"] for m in fold_metrics_default]
         recs = [m["Recall"] for m in fold_metrics_default]
         precs = [m["Precision"] for m in fold_metrics_default]
@@ -270,13 +269,13 @@ def run_nested_cross_validation(
                 "Model": spec.display_name,
                 "ROC-AUC Mean": round(float(np.mean(aucs)), 4),
                 "ROC-AUC Std": round(float(np.std(aucs, ddof=1)), 4) if len(aucs) > 1 else 0.0,
-                "PR-AUC Mean": round(float(np.mean(prs)), 4),
+                "Average Precision (AP) Mean": round(float(np.mean(aps)), 4),
                 "F1 Mean": round(float(np.mean(f1s)), 4),
                 "Recall Mean": round(float(np.mean(recs)), 4),
                 "Precision Mean": round(float(np.mean(precs)), 4),
                 "Balanced Accuracy": round(float(np.mean(bals)), 4),
                 "Total Selection/Training Time (s/fold)": round(float(np.mean(fold_total_times)), 3),
-                "Final Refit Time (s/fold)": round(float(np.mean(fold_refit_times)), 3),
+                "Single Best Fit Time (s/fold)": round(float(np.mean(fold_single_fit_times)), 3),
                 "Brier Mean": round(float(np.mean(briers)), 4),
                 "LogLoss Mean": round(float(np.mean(losses)), 4),
                 "ECE Mean": round(float(np.mean(eces)), 4),

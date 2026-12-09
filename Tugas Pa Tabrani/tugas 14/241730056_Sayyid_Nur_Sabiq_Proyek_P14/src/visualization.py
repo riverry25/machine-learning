@@ -133,13 +133,13 @@ def generate_all_figures(
 
     bar_cols = [PALETTE.get(m, "#1f77b4") for m in active_df["Model"]]
     sel_times = active_df["Total Selection/Training Time (s/fold)"]
-    refit_times = active_df["Final Refit Time (s/fold)"]
+    fit_times = active_df["Single Best Fit Time (s/fold)"]
     bars3 = axes[1].bar(x_pos, sel_times, color=bar_cols, edgecolor="black", alpha=0.88)
-    for bar, st, rt in zip(bars3, sel_times, refit_times):
+    for bar, st, rt in zip(bars3, sel_times, fit_times):
         axes[1].text(
             bar.get_x() + bar.get_width() / 2.0,
             st + max(sel_times) * 0.02,
-            f"Sel+Tr={st:.2f}s\nRefit={rt:.3f}s",
+            f"Sel+Tr={st:.2f}s\nFit={rt:.3f}s",
             ha="center",
             va="bottom",
             fontsize=8.3,
@@ -177,20 +177,21 @@ def generate_all_figures(
     plt.close(fig)
     generated_files.append(out4.name)
 
-    # 5. Precision-Recall Curve (Outer OOF Nested CV)
+    # 5. Precision-Recall Curve & Average Precision (AP) (Outer OOF Nested CV)
     fig, ax = plt.subplots(figsize=(7.2, 5.6))
     baseline_rate = float(np.mean(y_dev))
     ax.axhline(baseline_rate, color="#555555", linestyle=":", lw=1.3, label=f"Baseline Prevalensi Churn ({baseline_rate:.4f})")
     for key, probs in oof_probs_by_model.items():
         mname = model_names_by_key[key]
         prec_c, rec_c, _ = precision_recall_curve(y_dev, probs)
-        pr_v = average_precision_score(y_dev, probs)
-        ax.plot(rec_c, prec_c, lw=2.0, color=PALETTE.get(mname, "#333333"), label=f"{mname} (OOF PR-AUC={pr_v:.4f})")
+        ap_v = average_precision_score(y_dev, probs)
+        ax.plot(rec_c, prec_c, lw=2.0, color=PALETTE.get(mname, "#333333"), label=f"{mname} (OOF AP={ap_v:.4f})")
     ax.set_xlabel("Recall (Sensitivity)")
     ax.set_ylabel("Precision")
-    ax.set_title(f"Kurva Precision-Recall Out-of-Fold Nested CV (X_dev, N = {len(y_dev):,})", fontweight="bold")
+    ax.set_title(f"Kurva Precision-Recall & Average Precision (AP) OOF Nested CV (N = {len(y_dev):,})", fontweight="bold")
     ax.grid(alpha=0.25)
-    ax.legend(loc="upper right", fontsize=8.2)
+    ax.legend(loc="upper right", fontsize=8.1)
+    fig.text(0.5, -0.02, "Metrik AP dihitung dengan sklearn.metrics.average_precision_score (bukan integrasi trapesium).", ha="center", fontsize=8.1, color="#555555")
     plt.tight_layout()
     out5 = figs_dir / "05_precision_recall_curve.png"
     plt.savefig(out5, dpi=180, bbox_inches="tight")

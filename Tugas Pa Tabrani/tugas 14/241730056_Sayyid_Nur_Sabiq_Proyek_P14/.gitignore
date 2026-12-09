@@ -8,6 +8,10 @@ __pycache__/
 venv/
 env/
 
+# Raw dataset (excluded from distribution ZIP; unverified redistribution license)
+data/raw/*.csv
+data/raw/*.part
+
 # Distribution & Temp
 dist/
 build/

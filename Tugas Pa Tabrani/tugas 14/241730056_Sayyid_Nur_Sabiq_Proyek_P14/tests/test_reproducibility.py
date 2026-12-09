@@ -34,3 +34,14 @@ def test_split_determinism_same_seed() -> None:
     pd.testing.assert_frame_equal(X_test_1, X_test_2)
     pd.testing.assert_series_equal(y_dev_1, y_dev_2)
     pd.testing.assert_series_equal(y_test_1, y_test_2)
+
+
+def test_package_submission_script_excludes_raw_csv(tmp_path) -> None:
+    from scripts.package_submission import build_submission_zip, verify_submission_zip
+
+    out_zip = tmp_path / "test_submission.zip"
+    build_submission_zip(project_root=PROJECT_ROOT, output_zip=out_zip, clean_caches=False)
+    summary = verify_submission_zip(out_zip, expected_root=PROJECT_ROOT.name)
+    assert summary["raw_csv_excluded"] is True
+    assert summary["testzip_ok"] is True
+    assert int(summary["entry_count"]) > 20

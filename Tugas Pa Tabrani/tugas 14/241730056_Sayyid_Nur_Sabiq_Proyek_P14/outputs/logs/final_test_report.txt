@@ -10,21 +10,24 @@ platform win32 -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- <PYTHON_EXE>
 cachedir: .pytest_cache
 rootdir: <PROJECT_ROOT>
 plugins: platformdirs-4.14.8, anyio-4.15.1
-collecting ... collected 13 items
+collecting ... collected 16 items
 
-tests/test_data_validation.py::test_raw_dataset_exists_and_columns_valid PASSED [  7%]
-tests/test_data_validation.py::test_checksum_validation_rejects_tampered_file PASSED [ 15%]
-tests/test_data_validation.py::test_canonical_lf_checksum_handles_crlf_and_lf PASSED [ 23%]
-tests/test_data_validation.py::test_missing_values_and_valid_target_labels PASSED [ 30%]
-tests/test_data_validation.py::test_identifier_excluded_from_model_features PASSED [ 38%]
-tests/test_evaluation.py::test_metrics_cost_and_flag_rate_exactness PASSED [ 46%]
-tests/test_evaluation.py::test_threshold_selection_full_range_and_fallback_minimizes_flag_rate PASSED [ 53%]
-tests/test_pipeline.py::test_all_pipelines_fit_and_predict_valid_probabilities PASSED [ 61%]
-tests/test_pipeline.py::test_outer_cv_folds_disjoint_and_consistent PASSED [ 69%]
-tests/test_pipeline.py::test_run_nested_cross_validation_end_to_end_mini_dataset PASSED [ 76%]
-tests/test_preprocessing.py::test_preprocessor_is_unfitted_before_split_and_handles_missing_and_unseen PASSED [ 84%]
-tests/test_reproducibility.py::test_relative_paths_and_directories_valid PASSED [ 92%]
-tests/test_reproducibility.py::test_split_determinism_same_seed PASSED   [100%]
+tests/test_data_validation.py::test_raw_dataset_exists_and_columns_valid PASSED [  6%]
+tests/test_data_validation.py::test_checksum_validation_rejects_tampered_file PASSED [ 12%]
+tests/test_data_validation.py::test_canonical_lf_checksum_handles_crlf_and_lf PASSED [ 18%]
+tests/test_data_validation.py::test_missing_values_and_valid_target_labels PASSED [ 25%]
+tests/test_data_validation.py::test_identifier_excluded_from_model_features PASSED [ 31%]
+tests/test_data_validation.py::test_split_dataset_rejects_missing_target PASSED [ 37%]
+tests/test_data_validation.py::test_atomic_download_cleans_up_part_file_on_checksum_failure PASSED [ 43%]
+tests/test_evaluation.py::test_metrics_cost_and_flag_rate_exactness PASSED [ 50%]
+tests/test_evaluation.py::test_threshold_selection_full_range_and_fallback_minimizes_flag_rate PASSED [ 56%]
+tests/test_pipeline.py::test_all_pipelines_fit_and_predict_valid_probabilities PASSED [ 62%]
+tests/test_pipeline.py::test_outer_cv_folds_disjoint_and_consistent PASSED [ 68%]
+tests/test_pipeline.py::test_run_nested_cross_validation_end_to_end_mini_dataset PASSED [ 75%]
+tests/test_preprocessing.py::test_preprocessor_is_unfitted_before_split_and_handles_missing_and_unseen PASSED [ 81%]
+tests/test_reproducibility.py::test_relative_paths_and_directories_valid PASSED [ 87%]
+tests/test_reproducibility.py::test_split_determinism_same_seed PASSED   [ 93%]
+tests/test_reproducibility.py::test_package_submission_script_excludes_raw_csv PASSED [100%]
 
 ============================== warnings summary ===============================
 tests/test_preprocessing.py::test_preprocessor_is_unfitted_before_split_and_handles_missing_and_unseen
@@ -32,4 +35,4 @@ tests/test_preprocessing.py::test_preprocessor_is_unfitted_before_split_and_hand
     warnings.warn(msg, UserWarning)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 13 passed, 1 warning in 7.31s ========================
+======================== 16 passed, 1 warning in 7.16s ========================

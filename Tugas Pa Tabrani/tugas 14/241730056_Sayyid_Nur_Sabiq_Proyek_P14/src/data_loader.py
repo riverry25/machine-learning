@@ -1,4 +1,4 @@
-"""Modul pemuatan, validasi checksum kanonis, audit kualitas data, dan pembagian dataset."""
+"""Modul pemuatan atomik, validasi checksum kanonis, audit kualitas data, dan pembagian dataset."""
 
 from __future__ import annotations
 
@@ -58,40 +58,65 @@ def validate_dataset_checksum(
     return raw_sha256, canonical_sha256
 
 
+def _download_atomically_with_checksum(
+    target_path: Path,
+    url: str,
+    verify_checksum: bool,
+    expected_canonical_sha256: str,
+) -> tuple[str, str]:
+    """Mengunduh berkas ke .part sementara, memvalidasi checksum, lalu atomic replace bila valid."""
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    part_path = target_path.with_suffix(target_path.suffix + ".part")
+    try:
+        with urllib.request.urlopen(url) as resp:
+            part_path.write_bytes(resp.read())
+
+        if verify_checksum:
+            raw_sha256, canonical_sha256 = validate_dataset_checksum(
+                part_path, expected_canonical_sha256=expected_canonical_sha256
+            )
+        else:
+            raw_sha256 = compute_sha256(part_path)
+            canonical_sha256 = compute_canonical_lf_sha256(part_path)
+
+        part_path.replace(target_path)
+        return raw_sha256, canonical_sha256
+    except Exception:
+        part_path.unlink(missing_ok=True)
+        raise
+
+
 def load_raw_dataset(
     raw_path: Path | str = RAW_DATA_PATH,
     allow_download: bool = True,
     verify_checksum: bool = True,
     expected_canonical_sha256: str = EXPECTED_CANONICAL_LF_SHA256,
+    download_url: str = URL_IBM_GITHUB,
 ) -> tuple[pd.DataFrame, str, str, str]:
-    """Memuat data mentah read-only, memvalidasi checksum kanonis, tanpa mengubah berkas asli.
-
-    Returns
-    -------
-    tuple[pd.DataFrame, str, str, str]
-        (df_work, source_used, raw_sha256, canonical_lf_sha256)
-    """
+    """Memuat data mentah read-only dengan unduhan atomik dan validasi checksum kanonis LF."""
     path = Path(raw_path)
     if path.exists():
         source_used = f"local_file ({path.name})"
+        if verify_checksum:
+            raw_sha256, canonical_sha256 = validate_dataset_checksum(
+                path, expected_canonical_sha256=expected_canonical_sha256
+            )
+        else:
+            raw_sha256 = compute_sha256(path)
+            canonical_sha256 = compute_canonical_lf_sha256(path)
     elif allow_download:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(URL_IBM_GITHUB) as resp:
-            path.write_bytes(resp.read())
-        source_used = f"downloaded_raw_bytes_from_ibm_github ({URL_IBM_GITHUB})"
+        raw_sha256, canonical_sha256 = _download_atomically_with_checksum(
+            target_path=path,
+            url=download_url,
+            verify_checksum=verify_checksum,
+            expected_canonical_sha256=expected_canonical_sha256,
+        )
+        source_used = f"downloaded_atomically_from_ibm_github ({download_url})"
     else:
         raise FileNotFoundError(
             f"Dataset mentah tidak ditemukan di: {path}. "
             "Lihat DATA_PROVENANCE_DAN_LISENSI.md atau jalankan `python src/run_end_to_end.py`."
         )
-
-    if verify_checksum:
-        raw_sha256, canonical_sha256 = validate_dataset_checksum(
-            path, expected_canonical_sha256=expected_canonical_sha256
-        )
-    else:
-        raw_sha256 = compute_sha256(path)
-        canonical_sha256 = compute_canonical_lf_sha256(path)
 
     df_raw = pd.read_csv(path)
     missing_cols = [col for col in REQUIRED_COLUMNS if col not in df_raw.columns]
@@ -111,9 +136,20 @@ def split_dataset(
     seed: int = SEED,
     test_size: float = TEST_SIZE,
 ) -> tuple[pd.DataFrame, pd.Series, pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
-    """Membagi dataset secara stratified 80/20 sebelum transformasi apapun."""
+    """Membagi dataset secara stratified 80/20 sebelum transformasi apapun.
+
+    Menolak secara eksplisit apabila kolom target mengandung nilai kosong (NaN) atau
+    label di luar {'Yes', 'No'} agar tidak terkonversi diam-diam menjadi kelas 0.
+    """
+    if df_work[TARGET_COL].isna().any():
+        n_missing = int(df_work[TARGET_COL].isna().sum())
+        raise ValueError(
+            f"Kolom target '{TARGET_COL}' mengandung {n_missing} nilai kosong (NaN); "
+            "konversi diam-diam ke kelas negatif tidak diizinkan."
+        )
+
     valid_labels = {"Yes", "No"}
-    observed_labels = set(df_work[TARGET_COL].dropna().unique())
+    observed_labels = set(df_work[TARGET_COL].unique())
     if not observed_labels.issubset(valid_labels):
         raise ValueError(f"Label target tidak valid ditemukan: {observed_labels - valid_labels}")
 

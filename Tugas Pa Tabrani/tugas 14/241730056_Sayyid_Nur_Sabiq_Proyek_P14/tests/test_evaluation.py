@@ -27,7 +27,7 @@ def test_metrics_cost_and_flag_rate_exactness() -> None:
     assert np.isclose(res["Flag_Rate_Pct"], (3 / 6) * 100.0)
     assert np.isclose(res["Expected_Cost_USD"], 1 * 20.0 + 1 * 120.0)
     assert 0.0 <= res["ROC_AUC"] <= 1.0
-    assert 0.0 <= res["PR_AUC"] <= 1.0
+    assert 0.0 <= res["Average_Precision"] <= 1.0
 
 
 def test_threshold_selection_full_range_and_fallback_minimizes_flag_rate() -> None:

@@ -69,12 +69,14 @@ def test_run_nested_cross_validation_end_to_end_mini_dataset() -> None:
     assert len(out.summary_df) == 3
     assert len(out.per_fold_df) == 9
     assert "Total Selection/Training Time (s/fold)" in out.summary_df.columns
-    assert "Final Refit Time (s/fold)" in out.summary_df.columns
+    assert "Single Best Fit Time (s/fold)" in out.summary_df.columns
+    assert "Average Precision (AP) Mean" in out.summary_df.columns
 
-    # Pastikan audit disjointness antara inner-tune, threshold-cal, dan outer-val terverifikasi
+    # Pastikan audit disjointness & kesamaan model kalibrasi vs evaluasi terverifikasi
     assert len(out.fold_split_audit) == 3
     for audit in out.fold_split_audit:
         assert audit["disjoint_verified"] is True
+        assert audit["eval_uses_same_model_as_threshold_cal"] is True
         assert audit["n_inner_tune"] + audit["n_threshold_cal"] == audit["n_outer_train"]
         assert audit["n_outer_train"] + audit["n_outer_val"] == len(X_mini)
 

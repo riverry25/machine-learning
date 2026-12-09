@@ -1,4 +1,4 @@
-"""Modul perhitungan metrik diskriminasi, probabilitas, dan biaya klasifikasi."""
+"""Modul perhitungan metrik diskriminasi, Average Precision (AP), probabilitas, dan biaya."""
 
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ def evaluate_binary_predictions(
     cost_fp: float = SIMULATION_COST_FP_USD,
     cost_fn: float = SIMULATION_COST_FN_USD,
 ) -> dict[str, Any]:
-    """Menghitung seluruh metrik peringkat, kalibrasi mentah, dan klasifikasi pada threshold."""
+    """Menghitung metrik peringkat (ROC-AUC, Average Precision), probabilitas mentah, dan klasifikasi."""
     y_t = np.asarray(y_true, dtype=int)
     y_p = np.asarray(y_prob, dtype=float)
     y_pred = (y_p >= threshold).astype(int)
@@ -58,14 +58,12 @@ def evaluate_binary_predictions(
     total = int(len(y_t))
     flag_rate_pct = ((tp + fp) / total) * 100.0 if total > 0 else 0.0
     sim_cost = float(fp * cost_fp + fn * cost_fn)
-
-    # Clip log_loss eps ringan untuk probabilitas ekstrem 0/1 dari DummyClassifier
     y_p_clipped = np.clip(y_p, 1e-15, 1.0 - 1e-15)
 
     return {
         "Threshold": round(float(threshold), 2),
         "ROC_AUC": float(roc_auc_score(y_t, y_p)),
-        "PR_AUC": float(average_precision_score(y_t, y_p)),
+        "Average_Precision": float(average_precision_score(y_t, y_p)),
         "Brier_Score": float(brier_score_loss(y_t, y_p)),
         "Log_Loss": float(log_loss(y_t, y_p_clipped, labels=[0, 1])),
         "ECE_10Bin": float(compute_ece(y_t, y_p, n_bins=10)),

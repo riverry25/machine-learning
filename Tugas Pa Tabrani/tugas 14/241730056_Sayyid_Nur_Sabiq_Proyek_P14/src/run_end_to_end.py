@@ -84,20 +84,20 @@ def _run_imputation_sensitivity(
         ]
         for spec in specs:
             aucs: list[float] = []
-            prs: list[float] = []
+            aps: list[float] = []
             for train_idx, val_idx in outer_cv.split(X_dev, y_arr):
                 pipe = build_pipeline_for_spec(spec, numeric_impute_strategy=strategy)
                 pipe.fit(X_dev.iloc[train_idx], y_arr[train_idx])
                 probs = pipe.predict_proba(X_dev.iloc[val_idx])[:, 1]
                 aucs.append(float(roc_auc_score(y_arr[val_idx], probs)))
-                prs.append(float(average_precision_score(y_arr[val_idx], probs)))
+                aps.append(float(average_precision_score(y_arr[val_idx], probs)))
             rows.append(
                 {
                     "Model": spec.display_name,
                     "Strategi_Imputasi_Numerik": strategy,
                     "CV5_ROC_AUC_Mean": round(float(np.mean(aucs)), 6),
                     "CV5_ROC_AUC_Std": round(float(np.std(aucs, ddof=1)), 6),
-                    "CV5_PR_AUC_Mean": round(float(np.mean(prs)), 6),
+                    "CV5_Average_Precision_Mean": round(float(np.mean(aps)), 6),
                 }
             )
     return pd.DataFrame(rows)
@@ -110,12 +110,11 @@ def _evaluate_historical_holdout(
     y_test_final: pd.Series,
     seed: int = SEED,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any], dict[str, np.ndarray]]:
-    """Menyesuaikan kandidat pada X_dev (dengan split threshold internal terpisah), lalu evaluasi holdout historis."""
+    """Menyesuaikan kandidat pada X_dev_tune (80%), pilih threshold di X_dev_cal (20%), evaluasi model yang sama di holdout historis."""
     inner_cv = StratifiedKFold(n_splits=INNER_FOLDS, shuffle=True, random_state=seed)
     y_dev_arr = np.asarray(y_dev, dtype=int)
     y_test_arr = np.asarray(y_test_final, dtype=int)
 
-    # Pisahkan X_dev menjadi 80% tuning dan 20% kalibrasi threshold agar pemilihan threshold bebas dari GridSearchCV
     X_dev_tune, X_dev_cal, y_dev_tune, y_dev_cal = train_test_split(
         X_dev,
         y_dev_arr,
@@ -143,11 +142,12 @@ def _evaluate_historical_holdout(
                     refit=True,
                 )
                 search.fit(X_dev_tune, y_dev_tune)
-                cal_model = search.best_estimator_
+                fitted = search.best_estimator_
             else:
-                cal_model = clone(pipe).fit(X_dev_tune, y_dev_tune)
+                fitted = clone(pipe).fit(X_dev_tune, y_dev_tune)
 
-        cal_probs = cal_model.predict_proba(X_dev_cal)[:, 1]
+        # Model yang IDENTIK (fitted) digunakan baik untuk memilih threshold di X_dev_cal maupun evaluasi holdout
+        cal_probs = fitted.predict_proba(X_dev_cal)[:, 1]
         thr_dev = select_threshold_from_calibration_split(
             y_cal=y_dev_cal,
             cal_probs=cal_probs,
@@ -156,8 +156,6 @@ def _evaluate_historical_holdout(
             cost_fn=SIMULATION_COST_FN_USD,
         )
 
-        # Refit model akhir pada penuh X_dev sebelum dievaluasi di Historical Holdout
-        fitted = clone(cal_model).fit(X_dev, y_dev_arr)
         test_probs = fitted.predict_proba(X_test_final)[:, 1]
         fitted_models[spec.key] = fitted
         holdout_probs[spec.key] = test_probs
@@ -175,7 +173,7 @@ def _evaluate_historical_holdout(
                     "Threshold_Mode": label_t,
                     "Threshold": res["Threshold"],
                     "ROC_AUC": round(res["ROC_AUC"], 4),
-                    "PR_AUC": round(res["PR_AUC"], 4),
+                    "Average_Precision": round(res["Average_Precision"], 4),
                     "Brier_Score": round(res["Brier_Score"], 4),
                     "Log_Loss": round(res["Log_Loss"], 4),
                     "ECE_10Bin": round(res["ECE_10Bin"], 4),
@@ -191,7 +189,7 @@ def _evaluate_historical_holdout(
     n_test = len(y_test_arr)
     n_boot = 3000
     diffs_auc = np.empty(n_boot, dtype=float)
-    diffs_pr = np.empty(n_boot, dtype=float)
+    diffs_ap = np.empty(n_boot, dtype=float)
     diffs_cost = np.empty(n_boot, dtype=float)
 
     p_gb = holdout_probs["gb"]
@@ -201,13 +199,13 @@ def _evaluate_historical_holdout(
         yb = y_test_arr[boot_idx]
         if yb.min() == yb.max():
             diffs_auc[idx] = 0.0
-            diffs_pr[idx] = 0.0
+            diffs_ap[idx] = 0.0
             diffs_cost[idx] = 0.0
             continue
         pb_gb = p_gb[boot_idx]
         pb_lr = p_lr[boot_idx]
         diffs_auc[idx] = roc_auc_score(yb, pb_gb) - roc_auc_score(yb, pb_lr)
-        diffs_pr[idx] = average_precision_score(yb, pb_gb) - average_precision_score(yb, pb_lr)
+        diffs_ap[idx] = average_precision_score(yb, pb_gb) - average_precision_score(yb, pb_lr)
         pred_gb_03 = pb_gb >= THRESHOLD_HISTORICAL_P11
         pred_lr_03 = pb_lr >= THRESHOLD_HISTORICAL_P11
         cost_gb = ((pred_gb_03 & (yb == 0)).sum() * SIMULATION_COST_FP_USD) + (((~pred_gb_03) & (yb == 1)).sum() * SIMULATION_COST_FN_USD)
@@ -226,11 +224,11 @@ def _evaluate_historical_holdout(
             },
             {
                 "Perbandingan": "GradientBoosting - LogisticRegression (Historical Holdout)",
-                "Metrik": "PR_AUC",
+                "Metrik": "Average_Precision",
                 "Selisih_Observasi": round(float(average_precision_score(y_test_arr, p_gb) - average_precision_score(y_test_arr, p_lr)), 4),
-                "CI_95_Bawah": round(float(np.percentile(diffs_pr, 2.5)), 4),
-                "CI_95_Atas": round(float(np.percentile(diffs_pr, 97.5)), 4),
-                "Signifikan_95": bool((np.percentile(diffs_pr, 2.5) > 0) or (np.percentile(diffs_pr, 97.5) < 0)),
+                "CI_95_Bawah": round(float(np.percentile(diffs_ap, 2.5)), 4),
+                "CI_95_Atas": round(float(np.percentile(diffs_ap, 97.5)), 4),
+                "Signifikan_95": bool((np.percentile(diffs_ap, 2.5) > 0) or (np.percentile(diffs_ap, 97.5) < 0)),
             },
             {
                 "Perbandingan": "GradientBoosting - LogisticRegression (Historical Holdout t=0.30)",
@@ -293,7 +291,7 @@ def main() -> None:
     nested_out.per_fold_df.to_csv(TABLES_DIR / "02_nested_cv_per_fold.csv", index=False)
     nested_out.threshold_ops_df.to_csv(TABLES_DIR / "05_threshold_operations_per_fold.csv", index=False)
 
-    # 4. Imputation Sensitivity (median vs 0.0 untuk TotalCharges)
+    # 4. Imputation Sensitivity
     sens_df = _run_imputation_sensitivity(X_dev=X_dev, y_dev=y_dev, seed=SEED)
     sens_df.to_csv(TABLES_DIR / "03_imputation_sensitivity.csv", index=False)
 
@@ -308,7 +306,7 @@ def main() -> None:
     holdout_df.to_csv(TABLES_DIR / "04_historical_holdout_evaluation.csv", index=False)
     boot_df.to_csv(TABLES_DIR / "04b_historical_holdout_bootstrap.csv", index=False)
 
-    # 6. Model ROC-AUC Nested CV tertinggi + analisis segmen & kasus konkret
+    # 6. Model ROC-AUC Nested CV tertinggi + ringkasan threshold (termasuk min/max & folds <= 40%)
     active_summary = nested_out.summary_df[~nested_out.summary_df["Model"].str.contains("Dummy")].sort_values(
         by="ROC-AUC Mean", ascending=False
     )
@@ -335,6 +333,9 @@ def main() -> None:
             Recall_Mean=("Recall", "mean"),
             F1_Mean=("F1", "mean"),
             Flag_Rate_Mean_Pct=("Flag_Rate_Pct", "mean"),
+            Flag_Rate_Min_Pct=("Flag_Rate_Pct", "min"),
+            Flag_Rate_Max_Pct=("Flag_Rate_Pct", "max"),
+            Folds_Within_40Pct=("Within_40Pct_Cap", "sum"),
             Expected_Cost_Sum_USD=("Expected_Cost_USD", "sum"),
         )
         .reset_index()
@@ -375,7 +376,7 @@ def main() -> None:
         holdout_export[f"prob_{m_key}"] = np.round(probs, 6)
     holdout_export.to_csv(PREDICTIONS_DIR / "historical_holdout_predictions.csv", index=False)
 
-    # 8. Evidence Chain (dinamis & akurat terhadap realisasi outer-validation)
+    # 8. Evidence Chain (memasukkan rentang min-max & jumlah fold <= 40%)
     lr_row = nested_out.summary_df[nested_out.summary_df["Model"] == "LogisticRegression"].iloc[0]
     gb_row = nested_out.summary_df[nested_out.summary_df["Model"] == "GradientBoostingClassifier"].iloc[0]
     mlp_row = nested_out.summary_df[nested_out.summary_df["Model"] == "MLPClassifier (Early Stopping)"].iloc[0]
@@ -392,13 +393,13 @@ def main() -> None:
     lr_ops_sel = ops_summary[(ops_summary["Model"] == "LogisticRegression") & (ops_summary["Mode"] == "Internal Cal-Split Selected")].iloc[0]
 
     top_flag = float(top_ops_sel["Flag_Rate_Mean_Pct"])
+    top_min = float(top_ops_sel["Flag_Rate_Min_Pct"])
+    top_max = float(top_ops_sel["Flag_Rate_Max_Pct"])
+    top_in = int(top_ops_sel["Folds_Within_40Pct"])
     lr_flag = float(lr_ops_sel["Flag_Rate_Mean_Pct"])
-    cap_interp = (
-        f"Batas simulasi <=40% diterapkan pada internal calibration split di outer-training; "
-        f"realisasi outer-validation {top_model_name} sebesar {top_flag:.2f}% "
-        + ("memenuhi batas <=40%." if top_flag <= CRM_CAPACITY_MAX_PCT else f"sedikit melampaui 40% (+{top_flag - CRM_CAPACITY_MAX_PCT:.2f} pp) akibat variansi antar-fold.")
-        + f" Sebagai pembanding, LogisticRegression mencatat realisasi Flag Rate {lr_flag:.2f}%."
-    )
+    lr_min = float(lr_ops_sel["Flag_Rate_Min_Pct"])
+    lr_max = float(lr_ops_sel["Flag_Rate_Max_Pct"])
+    lr_in = int(lr_ops_sel["Folds_Within_40Pct"])
 
     evidence_rows = [
         {
@@ -414,12 +415,12 @@ def main() -> None:
             "Klaim": "Seluruh algoritma aktif jauh mengungguli baseline DummyClassifier pada Nested CV, namun selisih GradientBoosting vs LogisticRegression sangat tipis.",
             "Artefak Bukti": "outputs/tables/01_nested_cv_comparison.csv, outputs/figures/03_nested_cv_comparison.png",
             "Nilai": (
-                f"GB AUC={gb_row['ROC-AUC Mean']:.4f}±{gb_row['ROC-AUC Std']:.4f} vs "
-                f"LogReg={lr_row['ROC-AUC Mean']:.4f}±{lr_row['ROC-AUC Std']:.4f} vs "
+                f"GB AUC={gb_row['ROC-AUC Mean']:.4f}±{gb_row['ROC-AUC Std']:.4f} (AP={gb_row['Average Precision (AP) Mean']:.4f}) vs "
+                f"LogReg={lr_row['ROC-AUC Mean']:.4f}±{lr_row['ROC-AUC Std']:.4f} (AP={lr_row['Average Precision (AP) Mean']:.4f}) vs "
                 f"MLP={mlp_row['ROC-AUC Mean']:.4f} vs DT={dt_row['ROC-AUC Mean']:.4f} vs Dummy={dummy_row['ROC-AUC Mean']:.4f}"
             ),
             "Interpretasi": "Anggaran tuning setara (12 kandidat) menunjukkan LogisticRegression sangat kompetitif dengan total waktu seleksi+pelatihan jauh lebih hemat.",
-            "Batas Klaim": "Evaluasi terbatas pada partisi X_dev (5.634 baris) tanpa uji eksternal.",
+            "Batas Klaim": "Evaluasi terbatas pada partisi X_dev (5.634 baris) tanpa uji eksternal; durasi bergantung lingkungan/run.",
         },
         {
             "Claim ID": "C03",
@@ -434,14 +435,14 @@ def main() -> None:
         },
         {
             "Claim ID": "C04",
-            "Klaim": "Seleksi threshold pada internal calibration split (batas simulasi <=40%) menurunkan biaya simulasi dibandingkan t=0.50, namun realisasi flag rate outer-validation dapat bervariasi di sekitar 40%.",
-            "Artefak Bukti": "outputs/tables/05b_threshold_operations_summary.csv, outputs/figures/08_threshold_cost_analysis.png",
+            "Klaim": "Seleksi threshold pada model konsisten (internal calibration split <=40%) menurunkan biaya simulasi dibanding t=0.50, tetapi rata-rata flag rate antar-fold bukan jaminan batas terpenuhi di setiap fold.",
+            "Artefak Bukti": "outputs/tables/05b_threshold_operations_summary.csv, outputs/tables/05_threshold_operations_per_fold.csv, outputs/figures/08_threshold_cost_analysis.png",
             "Nilai": (
-                f"{top_model_name}: t=0.50=${top_ops_def['Expected_Cost_Sum_USD']:,.0f} vs "
-                f"Per-fold (mean t={top_ops_sel['Mean_Threshold']:.2f})=${top_ops_sel['Expected_Cost_Sum_USD']:,.0f} "
-                f"(Flag={top_flag:.2f}%); LogReg=${lr_ops_sel['Expected_Cost_Sum_USD']:,.0f} (Flag={lr_flag:.2f}%)"
+                f"{top_model_name}: t=0.50=${top_ops_def['Expected_Cost_Sum_USD']:,.0f} vs Per-fold=${top_ops_sel['Expected_Cost_Sum_USD']:,.0f} "
+                f"(Flag mean={top_flag:.2f}%, range={top_min:.2f}-{top_max:.2f}%, {top_in}/5 fold <=40%); "
+                f"LogReg=${lr_ops_sel['Expected_Cost_Sum_USD']:,.0f} (Flag mean={lr_flag:.2f}%, range={lr_min:.2f}-{lr_max:.2f}%, {lr_in}/5 fold <=40%)"
             ),
-            "Interpretasi": cap_interp,
+            "Interpretasi": "Rata-rata flag rate di bawah 40% tidak menjamin setiap fold/batch tunggal tetap <=40%; bila 40% merupakan hard cap per batch, diperlukan pembatasan top-k berbasis ranking.",
             "Batas Klaim": "Angka biaya adalah asumsi simulasi akademik (FP=$20, FN=$120), bukan penghematan finansial atau daftar penjangkauan retensi aktual.",
         },
         {
@@ -454,7 +455,7 @@ def main() -> None:
                 f"Senior FPR={senior_row['False_Positive_Rate']:.2%} vs Non-senior FPR={nonsenior_row['False_Positive_Rate']:.2%}"
             ),
             "Interpretasi": "Model kurang menangkap status churn pada kontrak tahunan dan mencatat tingkat false positive lebih tinggi pada segmen senior.",
-            "Batas Klaim": "Subgrup Two year memiliki sampel churn kecil (n=39) sehingga interval ketidakpastian lebar; bukan bukti diskriminasi kausal.",
+            "Batas Klaim": "Subgrup Two year memiliki sampel churn kecil (n=39) sehingga interval ketidakpastian lebar; bukan bukti diskriminasi kausal atau atribusi SHAP.",
         },
         {
             "Claim ID": "C06",
@@ -462,6 +463,7 @@ def main() -> None:
             "Artefak Bukti": "outputs/tables/04_historical_holdout_evaluation.csv, outputs/tables/04b_historical_holdout_bootstrap.csv",
             "Nilai": (
                 f"ROC-AUC diff={boot_df.iloc[0]['Selisih_Observasi']} CI=[{boot_df.iloc[0]['CI_95_Bawah']}; {boot_df.iloc[0]['CI_95_Atas']}]; "
+                f"AP diff={boot_df.iloc[1]['Selisih_Observasi']} CI=[{boot_df.iloc[1]['CI_95_Bawah']}; {boot_df.iloc[1]['CI_95_Atas']}]; "
                 f"Cost diff=${boot_df.iloc[2]['Selisih_Observasi']} CI=[{boot_df.iloc[2]['CI_95_Bawah']}; {boot_df.iloc[2]['CI_95_Atas']}]"
             ),
             "Interpretasi": "Model sederhana LogisticRegression tetap merupakan kandidat yang sebanding dan jauh lebih ringan untuk analisis klasifikasi historis.",
@@ -491,7 +493,7 @@ def main() -> None:
 
     # 10. Experiment Log JSON
     experiment_log = {
-        "experiment_id": "uas_p14_end_to_end_nested_cv_v3",
+        "experiment_id": "uas_p14_end_to_end_nested_cv_v4",
         "student": "Sayyid Nur Sabiq (241730056)",
         "problem_framing": "Klasifikasi Status Historis Churn Pelanggan pada Dataset Snapshot (Akademik)",
         "dataset": {
@@ -507,8 +509,8 @@ def main() -> None:
         "validation": {
             "primary_protocol": f"Nested CV ({OUTER_FOLDS}-fold Stratified outer x {INNER_FOLDS}-fold Stratified inner)",
             "threshold_selection_protocol": (
-                f"Dedicated internal stratified calibration split ({int(THRESHOLD_CAL_FRACTION*100)}% of outer-train), "
-                "terpisah penuh dari GridSearchCV dan outer-validation"
+                f"Dedicated internal stratified calibration split ({int(THRESHOLD_CAL_FRACTION*100)}% of outer-train); "
+                "model yang sama (fit pada 80% outer-train, tanpa refit pada split kalibrasi) dievaluasi pada outer-val"
             ),
             "tuning_budget": "12 kandidat per model aktif (DummyClassifier untuned)",
             "holdout_protocol": "Historical Holdout Evaluation (X_test_final, N=1.409, P11-P13)",
@@ -540,11 +542,10 @@ def main() -> None:
     }
     EXPERIMENT_LOG_PATH.write_text(json.dumps(experiment_log, indent=2), encoding="utf-8")
 
-    print("Eksekusi end-to-end src/run_end_to_end.py (v3) selesai!")
+    print("Eksekusi end-to-end src/run_end_to_end.py (v4) selesai!")
     print(f"Top Nested CV Model: {top_model_name}")
     print(f"Canonical LF SHA-256 verified: {canonical_sha256}")
     print(f"Convergence warnings recorded: {len(nested_out.convergence_warnings_log)}")
-    print(f"Generated figures ({len(generated_figs)}): {', '.join(generated_figs)}")
 
 
 if __name__ == "__main__":

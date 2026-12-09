@@ -1,5 +1,5 @@
 {
-  "experiment_id": "uas_p14_end_to_end_nested_cv_v3",
+  "experiment_id": "uas_p14_end_to_end_nested_cv_v4",
   "student": "Sayyid Nur Sabiq (241730056)",
   "problem_framing": "Klasifikasi Status Historis Churn Pelanggan pada Dataset Snapshot (Akademik)",
   "dataset": {
@@ -14,7 +14,7 @@
   },
   "validation": {
     "primary_protocol": "Nested CV (5-fold Stratified outer x 3-fold Stratified inner)",
-    "threshold_selection_protocol": "Dedicated internal stratified calibration split (20% of outer-train), terpisah penuh dari GridSearchCV dan outer-validation",
+    "threshold_selection_protocol": "Dedicated internal stratified calibration split (20% of outer-train); model yang sama (fit pada 80% outer-train, tanpa refit pada split kalibrasi) dievaluasi pada outer-val",
     "tuning_budget": "12 kandidat per model aktif (DummyClassifier untuned)",
     "holdout_protocol": "Historical Holdout Evaluation (X_test_final, N=1.409, P11-P13)",
     "random_state": 42,
@@ -25,7 +25,8 @@
         "n_inner_tune": 3605,
         "n_threshold_cal": 902,
         "n_outer_val": 1127,
-        "disjoint_verified": true
+        "disjoint_verified": true,
+        "eval_uses_same_model_as_threshold_cal": true
       },
       {
         "outer_fold": 2,
@@ -33,7 +34,8 @@
         "n_inner_tune": 3605,
         "n_threshold_cal": 902,
         "n_outer_val": 1127,
-        "disjoint_verified": true
+        "disjoint_verified": true,
+        "eval_uses_same_model_as_threshold_cal": true
       },
       {
         "outer_fold": 3,
@@ -41,7 +43,8 @@
         "n_inner_tune": 3605,
         "n_threshold_cal": 902,
         "n_outer_val": 1127,
-        "disjoint_verified": true
+        "disjoint_verified": true,
+        "eval_uses_same_model_as_threshold_cal": true
       },
       {
         "outer_fold": 4,
@@ -49,7 +52,8 @@
         "n_inner_tune": 3605,
         "n_threshold_cal": 902,
         "n_outer_val": 1127,
-        "disjoint_verified": true
+        "disjoint_verified": true,
+        "eval_uses_same_model_as_threshold_cal": true
       },
       {
         "outer_fold": 5,
@@ -57,7 +61,8 @@
         "n_inner_tune": 3606,
         "n_threshold_cal": 902,
         "n_outer_val": 1126,
-        "disjoint_verified": true
+        "disjoint_verified": true,
+        "eval_uses_same_model_as_threshold_cal": true
       }
     ]
   },

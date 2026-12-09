@@ -69,3 +69,27 @@ def test_identifier_excluded_from_model_features() -> None:
     assert set(y.unique()) == {0, 1}
     assert set(y_dev.unique()) == {0, 1}
     assert set(y_test_final.unique()) == {0, 1}
+
+
+def test_split_dataset_rejects_missing_target() -> None:
+    df_work, _, _, _ = load_raw_dataset(RAW_DATA_PATH, allow_download=False, verify_checksum=True)
+    df_bad = df_work.copy()
+    df_bad.loc[0, TARGET_COL] = None
+    with pytest.raises(ValueError, match="nilai kosong"):
+        split_dataset(df_bad, seed=SEED)
+
+
+def test_atomic_download_cleans_up_part_file_on_checksum_failure(tmp_path: Path) -> None:
+    bad_source = tmp_path / "bad_remote.csv"
+    bad_source.write_text("col1,col2\n1,2\n", encoding="utf-8")
+    target = tmp_path / "downloaded.csv"
+
+    with pytest.raises(ValueError, match="Validasi checksum SHA-256 kanonis"):
+        load_raw_dataset(
+            raw_path=target,
+            allow_download=True,
+            verify_checksum=True,
+            download_url=bad_source.as_uri(),
+        )
+    assert not target.exists(), "Berkas rusak tidak boleh tertulis ke path target final!"
+    assert not target.with_suffix(".csv.part").exists(), "Berkas sementara .part harus dibersihkan!"

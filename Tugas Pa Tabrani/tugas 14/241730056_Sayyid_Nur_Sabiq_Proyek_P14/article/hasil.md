@@ -1,48 +1,59 @@
 # Draf Bagian Hasil Artikel UAS
 
-*(Seluruh angka pada dokumen ini berasal langsung dari keluaran eksekusi v3 `python src/run_end_to_end.py` pada berkas di `outputs/tables/` dan `outputs/figures/`.)*
+*(Seluruh angka pada naskah ini berasal langsung dari keluaran eksekusi v4 `python src/run_end_to_end.py` pada berkas di `outputs/tables/` dan `outputs/figures/`.)*
 
 ---
 
 ## 1. Karakteristik dan Kualitas Data
-Dataset *Telco Customer Churn* terdiri atas `7.043` baris dan `21` kolom (`outputs/tables/00_data_audit.csv`, `outputs/figures/01_target_distribution.png`), dengan prevalensi `Churn = Yes` sebesar `26,54%` (`1.869` akun) dan `Churn = No` sebesar `73,46%` (`5.174` akun). Validasi *checksum* kanonis (LF) lolos terhadap hash resmi IBM (`16320C9C1EC7...`). Terdapat `11` nilai hilang (`0,16%`) yang seluruhnya berada pada `TotalCharges` saat `tenure = 0` (`outputs/figures/02_missing_values.png`), `0` duplikasi `customerID`, `22` duplikasi fitur+label, `40` duplikasi fitur tanpa label dengan `18` profil berlabel konflik (`42` baris), serta `0` *outlier* `1.5x IQR`. Uji sensitivitas strategi imputasi (`outputs/tables/03_imputation_sensitivity.csv`) memperlihatkan selisih `CV5 ROC-AUC` antara `median` dan `0.0` sangat kecil (`LogisticRegression`: `0,8461` vs `0,8462`; `GradientBoosting`: `0,8477` vs `0,8476`).
+Dataset *Telco Customer Churn* (IBM, [@ibm_telco_churn_repo]) memuat `7.043` baris dan `21` kolom (`outputs/tables/00_data_audit.csv`, `outputs/figures/01_target_distribution.png`), dengan prevalensi `Churn = Yes` sebesar `26,54%` (`1.869` akun) dan `Churn = No` sebesar `73,46%` (`5.174` akun). Validasi aktif *checksum* kanonis (LF) lolos terhadap hash resmi IBM (`16320C9C1EC7...`). Ditemukan `11` nilai hilang (`0,16%`) yang seluruhnya berada pada `TotalCharges` saat `tenure = 0` (`outputs/figures/02_missing_values.png`), `0` duplikasi `customerID`, `22` duplikasi fitur+label, `40` duplikasi fitur tanpa label dengan `18` profil berlabel konflik (`42` baris), serta `0` *outlier* `1.5x IQR`. Uji sensitivitas imputasi di dalam `Pipeline` (Pedregosa et al., 2011 [@pedregosa2011scikit]; `outputs/tables/03_imputation_sensitivity.csv`) memperlihatkan selisih `CV5 ROC-AUC` antara `median` dan `0.0` sangat kecil (`LogisticRegression`: `0,8461` vs `0,8462`; `GradientBoosting`: `0,8477` vs `0,8476`).
 
 ## 2. Perbandingan Model pada Nested Cross-Validation (`X_dev`, $N = 5.634$)
-Hasil evaluasi utama pada `outputs/tables/01_nested_cv_comparison.csv` (`outputs/figures/03_nested_cv_comparison.png`, `04_roc_curve.png`, `05_precision_recall_curve.png`, `06_calibration_curve.png`) dengan threshold dasar `t = 0,50`:
+Hasil evaluasi utama pada `outputs/tables/01_nested_cv_comparison.csv` (`outputs/figures/03_nested_cv_comparison.png`, `04_roc_curve.png`, `05_precision_recall_curve.png`, `06_calibration_curve.png`) dengan threshold dasar `t = 0,50` dan model konsisten antara seleksi threshold dan evaluasi:
 
-| Model | ROC-AUC Mean ± Std | PR-AUC | F1 (`t=0.50`) | Recall (`t=0.50`) | Balanced Acc | Brier | ECE | Total Selection/Train (dtk/fold) | Final Refit (dtk/fold) |
+| Model | ROC-AUC Mean ± Std | Average Precision (AP) | F1 (`t=0.50`) | Recall (`t=0.50`) | Balanced Acc | Brier | ECE | Total Selection/Train (dtk/fold)* | Single Best Fit (dtk/fold)* |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `DummyClassifier` | `0,5000 ± 0,0000` | `0,2654` | `0,0000` | `0,0000` | `0,5000` | `0,2654` | `0,2654` | `0,066` | `0,029` |
-| `LogisticRegression` | `0,8463 ± 0,0142` | `0,6603` | `0,5974` | `0,5505` | `0,7227` | `0,1350` | **`0,0301`** | `1,838` | `0,054` |
-| `DecisionTreeClassifier` | `0,8293 ± 0,0105` | `0,6084` | `0,5386` | `0,4662` | `0,6861` | `0,1415` | `0,0316` | `1,454` | `0,037` |
-| `MLPClassifier` | `0,8451 ± 0,0123` | `0,6598` | **`0,6014`** | **`0,5525`** | **`0,7254`** | `0,1354` | `0,0330` | `11,671` | `0,604` |
-| `GradientBoostingClassifier` | **`0,8481 ± 0,0158`** | **`0,6654`** | `0,5702` | `0,4896` | `0,7039` | **`0,1345`** | `0,0357` | `10,359` | `0,387` |
+| `DummyClassifier` | `0,5000 ± 0,0000` | `0,2654` | `0,0000` | `0,0000` | `0,5000` | `0,2654` | `0,2654` | `0,075` | `0,051` |
+| `LogisticRegression` | `0,8455 ± 0,0138` | `0,6607` | **`0,5989`** | **`0,5512`** | **`0,7235`** | `0,1353` | `0,0312` | `3,407` | `0,082` |
+| `DecisionTreeClassifier` | `0,8220 ± 0,0162` | `0,6020` | `0,5464` | `0,4876` | `0,6905` | `0,1437` | **`0,0284`** | `3,161` | `0,069` |
+| `MLPClassifier` | `0,8358 ± 0,0117` | `0,6452` | `0,5864` | `0,5391` | `0,7159` | `0,1391` | `0,0334` | `19,618` | `0,533` |
+| `GradientBoostingClassifier` | **`0,8468 ± 0,0150`** | **`0,6637`** | `0,5643` | `0,4809` | `0,7002` | **`0,1351`** | `0,0337` | `9,384` | `0,297` |
 
-Seluruh proses berjalan dengan **`0` *ConvergenceWarning*** tercatat pada `experiment_log.json`. Pemisahan metrik waktu memperlihatkan bahwa sebagian besar beban komputasi `MLP` (`11,671 dtk/fold`) dan `GradientBoosting` (`10,359 dtk/fold`) berasal dari pencarian `12` kandidat × `3` lipatan dalam, sementara waktu *refit* akhir satu model berkisar antara `0,054 dtk` (`LogisticRegression`) hingga `0,604 dtk` (`MLP`).
+*\*Catatan: Durasi komputasi merupakan benchmark satu kali eksekusi CLI pada lingkungan pengujian (Windows, Python `3.14.5`) dan dapat bervariasi antar-mesin maupun antar-run. Seluruh pelatihan mencatat **`0` *ConvergenceWarning***.*
 
-## 3. Simulasi Kebijakan Threshold Per-Fold (`outputs/tables/05b_threshold_operations_summary.csv`)
-Pemilihan threshold `t_k` pada *internal calibration split* (`20%` dari *outer-training*, rentang `[0.00, 1.00]`, batas simulasi `<= 40%`) menurunkan total biaya simulasi 5 fold secara drastis dibandingkan threshold bawaan `t = 0,50` (`outputs/figures/07_confusion_matrix.png`, `08_threshold_cost_analysis.png`):
-- **`LogisticRegression` (rata-rata `t = 0,278`):** total biaya simulasi 5 fold turun dari `$89.340` menjadi **`$58.020`** (`Recall = 0,7946`, **`F1 = 0,6351`**) dengan realisasi *Flag Rate* *outer-validation* sebesar **`39,88%`**, tetap patuh di bawah batas simulasi `40%`.
-- **`GradientBoostingClassifier` (rata-rata `t = 0,272`):** total biaya simulasi 5 fold turun dari `$98.340` menjadi **`$58.480`** (`Recall = 0,7940`, `F1 = 0,6319`), namun realisasi *Flag Rate* *outer-validation* sebesar **`40,17%`** sedikit melampaui batas `40%` (`+0,17` poin persentase) akibat variansi antar-fold.
-- **`MLPClassifier` (rata-rata `t = 0,280`):** biaya simulasi turun dari `$88.700` ke `$62.480` (`Flag Rate = 39,74%`).
+Temuan ini selaras dengan literatur perbandingan model tabular berukuran menengah yang menunjukkan model berbasis *gradient boosting* dan model linear terregulasi cenderung lebih kompetitif serta lebih efisien dibandingkan jaringan saraf pada data tabular terstruktur (Grinsztajn et al., 2022 [@grinsztajn2022tree]).
 
-Pada `outputs/figures/08_threshold_cost_analysis.png`, titik realisasi aktual kebijakan per-fold ditampilkan terpisah dari garis kurva *sweep* threshold global pada *pooled OOF*, menegaskan bahwa penerapan threshold spesifik per-fold tidak identik dengan satu threshold global.
+## 3. Simulasi Kebijakan Threshold Per-Fold dan Variansi Batas 40%
+Pemilihan threshold `t_k` pada *internal calibration split* `20%` (rentang `[0.00, 1.00]`, batas simulasi `<= 40%`) menurunkan total biaya simulasi 5 fold secara nyata dibanding `t = 0,50` (`outputs/tables/05b_threshold_operations_summary.csv`, `outputs/figures/07_confusion_matrix.png`, `08_threshold_cost_analysis.png`):
+- **`GradientBoostingClassifier` (rata-rata `t = 0,272`):** total biaya simulasi 5 fold turun dari `$99.780` menjadi **`$58.340`** (`Recall = 0,7946`, `F1 = 0,6323`), dengan *Flag Rate* rata-rata `40,17%` (rentang antar-fold **`38,01%–41,17%`**, hanya **`1/5` fold `<= 40%`**).
+- **`LogisticRegression` (rata-rata `t = 0,278`):** total biaya simulasi 5 fold turun dari `$89.140` menjadi **`$59.140`** (`Recall = 0,7907`, `F1 = 0,6296`), dengan *Flag Rate* rata-rata `40,13%` (rentang antar-fold **`36,86%–42,86%`**, hanya **`2/5` fold `<= 40%`**).
+- **Referensi Historis `t = 0,30`:** karena menyisakan margin keamanan di bawah ambang `40%`, baik `GradientBoosting` (`37,01%`, rentang `35,67%–38,42%`, **`5/5` fold `<= 40%`**, biaya `$63.740`) maupun `LogisticRegression` (`38,06%`, rentang `36,86%–39,84%`, **`5/5` fold `<= 40%`**, biaya `$60.440`) memenuhi batas di seluruh 5 fold.
+
+Temuan penting ini menegaskan bahwa **rata-rata *flag rate* lintas fold bukan jaminan kepatuhan kapasitas pada setiap fold atau batch tunggal**. Apabila `40%` diperlakukan sebagai *hard cap* pada setiap batch penggunaan, kebijakan probabilitas tetap perlu diganti dengan pemeringkatan *top-k* beserta aturan penanganan skor seri (*tie handling*).
 
 ## 4. Evaluasi Holdout Historis P11–P13 ($N = 1.409$) dan Hasil Negatif
-Pada partisi `X_test_final` (`outputs/tables/04_historical_holdout_evaluation.csv`), `GradientBoostingClassifier` mencatat `ROC-AUC = 0,8455`, `PR-AUC = 0,6578`, dan `ECE = 0,0140` (biaya simulasi `$14.660` pada `t = 0,26` dengan `Flag Rate = 41,80%`; dan `$15.480` pada referensi `t = 0,30` dengan `Flag Rate = 39,25%`), sementara `LogisticRegression` mencatat `ROC-AUC = 0,8407`, `PR-AUC = 0,6267`, `ECE = 0,0272` (biaya `$15.660` pada `t = 0,28` dengan `Flag Rate = 39,89%`).
+Pada partisi `X_test_final` (`outputs/tables/04_historical_holdout_evaluation.csv`), `GradientBoostingClassifier` meraih `ROC-AUC = 0,8463`, `AP = 0,6602`, `ECE = 0,0144` (biaya simulasi `$14.360` pada `t = 0,26` dengan `Flag Rate = 41,73%`; `$15.820` pada `t = 0,30` dengan `Flag Rate = 37,97%`), sedangkan `LogisticRegression` meraih `ROC-AUC = 0,8406`, `AP = 0,6250`, `ECE = 0,0256` (biaya `$15.900` pada `t = 0,28` dengan `Flag Rate = 39,74%`).
 
-Sebagai pelaporan objektif atas **hasil negatif**:
-1. Dalam skema Nested CV beranggaran *tuning* setara, keunggulan rata-rata `ROC-AUC` `GradientBoosting` (`0,8481`) atas `LogisticRegression` (`0,8463`) hanyalah **`+0,0018`**. Sebaliknya, pada kebijakan simulasi biaya asimetris, `LogisticRegression` mencatat biaya simulasi 5 fold lebih rendah (`$58.020` vs `$58.480`), `F1` lebih tinggi (`0,6351` vs `0,6319`), `ECE` lebih rendah (`0,0301` vs `0,0357`), kepatuhan penuh pada batas simulasi `<= 40%` (`39,88%` vs `40,17%`), serta beban waktu seleksi+pelatihan ~5,6× lebih cepat.
-2. Uji *paired bootstrap* `3.000` ulangan pada holdout historis (`outputs/tables/04b_historical_holdout_bootstrap.csv`) mengonfirmasi selisih `GradientBoosting - LogisticRegression` **tidak signifikan 95%** pada `ROC-AUC` (`+0,0047`, 95% CI `[-0,0018; 0,0114]`) maupun biaya simulasi di `t = 0,30` (`-$1.040`, 95% CI `[-$2.380; +$300]`), dan hanya signifikan pada `PR-AUC` (`+0,0311`, 95% CI `[0,0071; 0,0524]`).
+Sebagai pelaporan jujur atas **hasil negatif** (Tabrani, [@tabrani_modul_p14]):
+1. Di bawah Nested CV beranggaran *tuning* setara (`12` kandidat), keunggulan rata-rata `ROC-AUC` `GradientBoosting` (`0,8468`) atas `LogisticRegression` (`0,8455`) hanyalah **`+0,0013`** (`AP`: `+0,0030`), sementara `LogisticRegression` unggul pada `F1` (`0,5989` vs `0,5643`), `Recall` (`0,5512` vs `0,4809`), `Balanced Accuracy` (`0,7235` vs `0,7002`), dan efisiensi waktu (~`2,8×` lebih cepat pada total seleksi dan ~`3,6×` lebih cepat pada *single fit*).
+2. Uji *paired bootstrap* `3.000` ulangan pada holdout historis (`outputs/tables/04b_historical_holdout_bootstrap.csv`) menunjukkan selisih `GradientBoosting - LogisticRegression` **tidak signifikan pada taraf 95%** untuk `ROC-AUC` (`+0,0057`, 95% CI `[-0,0013; 0,0128]`) maupun biaya simulasi pada `t = 0,30` (`-$900`, 95% CI `[-$2.300; +$440,5]`), dan hanya signifikan pada `Average Precision` (`+0,0352`, 95% CI `[0,0106; 0,0566]`).
 
 ## 5. Audit Kesalahan Subgrup dan Kasus Anonim
-Evaluasi OOF Nested CV `GradientBoostingClassifier` pada kebijakan threshold per-fold (`outputs/tables/06_subgroup_performance.csv`, `outputs/figures/09_subgroup_performance.png`, `10_error_analysis.png`) menunjukkan:
-- **Kontrak `Two year` (`n = 1.359`, `n_churn = 39`):** `Recall = 0,00%` (`95% CI [0,000; 0,090]`, `Miss Rate = 100,00%`), dengan ketidakpastian lebar karena jumlah sampel positif kecil (`< 50`).
-- **Kontrak `One year` (`n = 1.173`, `n_churn = 130`):** `Recall = 11,54%` (`95% CI [0,071; 0,182]`, `Miss Rate = 88,46%`).
-- **`Tenure > 24` bulan (`n = 3.079`, `n_churn = 439`):** `Recall = 53,99%`, `Miss Rate = 46,01%` vs `tenure <= 24` (`Recall = 89,96%`, `Miss Rate = 10,04%`).
-- **`SeniorCitizen = 1` (`n = 920`, `n_churn = 378`):** `FPR = 45,94%`, dua kali lipat `SeniorCitizen = 0` (`22,99%`).
+Evaluasi OOF Nested CV `GradientBoostingClassifier` pada kebijakan threshold per-fold (`outputs/tables/06_subgroup_performance.csv`, `outputs/figures/09_subgroup_performance.png`, `10_error_analysis.png`) mencatat:
+- **Kontrak `Two year` (`n = 1.359`, `n_churn = 39`):** `Recall = 0,00%` (`95% CI [0,000; 0,090]`, `Miss Rate = 100,00%`), dengan interval ketidakpastian lebar karena jumlah kasus positif kecil (`< 50`).
+- **Kontrak `One year` (`n = 1.173`, `n_churn = 130`):** `Recall = 12,31%` (`95% CI [0,077; 0,191]`, `Miss Rate = 87,69%`).
+- **`Tenure > 24` bulan (`n = 3.079`, `n_churn = 439`):** `Recall = 55,35%`, `Miss Rate = 44,65%` vs `tenure <= 24` (`Recall = 89,49%`).
+- **`SeniorCitizen = 1` (`n = 920`, `n_churn = 378`):** `FPR = 44,83%` vs `SeniorCitizen = 0` (`23,13%`).
 
-Tiga kasus anonim pada `outputs/tables/07_concrete_error_cases.csv` (`CASE_FP_01`: kontrak bulanan, `tenure=1`, `Fiber optic`, `$72.10`, prob `0,8631` namun `Churn=0`; `CASE_FN_01`: kontrak `Two year`, `tenure=59`, `$19.35`, prob `0,0187` namun `Churn=1`; `CASE_AMB_01`: kontrak bulanan, `tenure=17`, `$90.20`, prob `0,2800` tepat pada batas `0,28`) disajikan sebagai profil fitur teramati dan hipotesis kualitatif (bukan bukti atribusi kausal/SHAP).
+Tiga kasus anonim (`outputs/tables/07_concrete_error_cases.csv`: `CASE_FP_01`, `CASE_FN_01`, `CASE_AMB_01`) disajikan sebagai profil fitur teramati beserta **hipotesis kualitatif** (bukan hasil atribusi SHAP atau koefisien kausal).
 
 ## 6. Implikasi Akademis dan Keterbatasan
-Untuk artikel UAS, temuan utama menegaskan bahwa pada dataset *snapshot* tabular `N = 7.043`, **penyelarasan *threshold* berbasis simulasi biaya asimetris jauh lebih dominan daripada peningkatan kompleksitas algoritma**, dan `LogisticRegression` merupakan model yang sangat kuat serta efisien di samping `GradientBoostingClassifier`. Keterbatasan mencakup ketiadaan *timestamp* (sehingga model bukan alat retensi prospektif), tidak adanya validasi eksternal, ketiadaan kalibrasi probabilitas eksplisit, serta ketidakpastian status redistribusi dataset (lihat [docs/limitations.md](../docs/limitations.md)).
+Untuk artikel UAS, temuan utama menunjukkan bahwa penentuan *threshold* berbasis simulasi biaya asimetris jauh lebih dominan terhadap penurunan biaya simulasi dibanding peningkatan kompleksitas model, sementara `LogisticRegression` tetap menjadi pembanding sederhana yang sangat kuat di samping `GradientBoostingClassifier` (Sculley et al., 2015 [@sculley2015hidden]). Keterbatasan meliputi sifat *snapshot* tanpa *timestamp*, ketiadaan evaluasi eksternal, belum adanya kalibrasi probabilitas eksplisit, variansi *flag rate* antar-fold, serta izin redistribusi CSV yang belum terverifikasi ([docs/limitations.md](../docs/limitations.md)).
+
+---
+
+## Daftar Pustaka (Sinkron dengan `article/references.bib`)
+1. Grinsztajn, L., Oyallon, E., & Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? *Advances in Neural Information Processing Systems (NeurIPS) Datasets and Benchmarks Track*. (`grinsztajn2022tree`)
+2. IBM. *Telco Customer Churn Sample Dataset (IBM ICP4D Repository)*. https://github.com/IBM/telco-customer-churn-on-icp4d (`ibm_telco_churn_repo`)
+3. Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., & Duchesnay, É. (2011). Scikit-learn: Machine Learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830. (`pedregosa2011scikit`)
+4. Sculley, D., Holt, G., Golovin, D., Davydov, E., Phillips, T., Ebner, D., Chaudhary, V., Young, M., Crespo, J.-F., & Dennison, D. (2015). Hidden Technical Debt in Machine Learning Systems. *Advances in Neural Information Processing Systems (NeurIPS)*, 28. (`sculley2015hidden`)
+5. Tabrani, A. *Modul Pembelajaran Mandiri Pertemuan 14: Implementasi Proyek Pembelajaran Mesin*. Program Studi Informatika, UIN Sultan Maulana Hasanuddin Banten. (`tabrani_modul_p14`)
