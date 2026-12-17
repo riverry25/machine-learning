@@ -1,0 +1,5 @@
+Model,Pengulangan,Fit1_Median_dtk,Fit1_Std_dtk,Fit1_Min_Max_dtk,CV5_Median_dtk,CV5_Std_dtk,CV5_Min_Max_dtk,Inferensi_Median_ms,Inferensi_Std_ms,Inferensi_Min_Max_ms
+Logistic Regression,3,0.05,0.001,[0.049 - 0.050],0.38,0.0,[0.37 - 0.38],8.74,0.33,[8.23 - 9.01]
+Decision Tree (depth=5),3,0.045,0.002,[0.042 - 0.046],0.32,0.03,[0.31 - 0.39],10.47,1.08,[9.11 - 11.75]
+"MLP (32,) Early Stopping",3,0.699,0.012,[0.693 - 0.721],2.53,0.02,[2.53 - 2.57],9.02,0.26,[8.51 - 9.10]
+Gradient Boosting (P12),3,0.495,0.006,[0.488 - 0.502],2.27,0.02,[2.25 - 2.30],11.21,0.4,[10.41 - 11.31]

@@ -1,0 +1,10 @@
+Model,Kontrak,N_Churn,Recall_Pct
+"MLPClassifier (32,) Early Stopping",Month-to-month,1326,84.16
+"MLPClassifier (32,) Early Stopping",One year,130,11.54
+"MLPClassifier (32,) Early Stopping",Two year,39,0.0
+LogisticRegression (Baseline Klasik P11),Month-to-month,1326,85.22
+LogisticRegression (Baseline Klasik P11),One year,130,11.54
+LogisticRegression (Baseline Klasik P11),Two year,39,0.0
+GradientBoosting (Tuned P12 Referensi),Month-to-month,1326,84.99
+GradientBoosting (Tuned P12 Referensi),One year,130,7.69
+GradientBoosting (Tuned P12 Referensi),Two year,39,0.0
