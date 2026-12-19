@@ -1,0 +1,26 @@
+Model,Fold,Seconds,Convergence warnings,Params
+Dummy,1,0.05726454700004524,0,{}
+Dummy,2,0.03685250800003814,0,{}
+Dummy,3,0.041509149000034995,0,{}
+Dummy,4,0.03581113000007008,0,{}
+Dummy,5,0.035736222999958045,0,{}
+Logistic Regression,1,2.7708696129999453,0,"{""clf__C"": 10}"
+Logistic Regression,2,3.162263273999997,0,"{""clf__C"": 10}"
+Logistic Regression,3,3.3273097610000377,0,"{""clf__C"": 5}"
+Logistic Regression,4,2.775394688999995,0,"{""clf__C"": 10}"
+Logistic Regression,5,2.6797118580000188,0,"{""clf__C"": 1}"
+Decision Tree,1,2.167061502000024,0,"{""clf__max_depth"": 4, ""clf__min_samples_leaf"": 10}"
+Decision Tree,2,2.411663921000013,0,"{""clf__max_depth"": 5, ""clf__min_samples_leaf"": 20}"
+Decision Tree,3,2.842369897000026,0,"{""clf__max_depth"": 5, ""clf__min_samples_leaf"": 40}"
+Decision Tree,4,2.1870794620000424,0,"{""clf__max_depth"": 6, ""clf__min_samples_leaf"": 40}"
+Decision Tree,5,2.1806841669999812,0,"{""clf__max_depth"": 5, ""clf__min_samples_leaf"": 20}"
+MLP,1,63.652382630000034,37,"{""clf__alpha"": 0.0005, ""clf__hidden_layer_sizes"": [16], ""clf__learning_rate_init"": 0.001}"
+MLP,2,61.957747029000075,37,"{""clf__alpha"": 0.005, ""clf__hidden_layer_sizes"": [16], ""clf__learning_rate_init"": 0.001}"
+MLP,3,62.511936061999904,37,"{""clf__alpha"": 0.0005, ""clf__hidden_layer_sizes"": [16], ""clf__learning_rate_init"": 0.001}"
+MLP,4,61.496583133999934,37,"{""clf__alpha"": 0.0005, ""clf__hidden_layer_sizes"": [16], ""clf__learning_rate_init"": 0.001}"
+MLP,5,62.129234725999936,37,"{""clf__alpha"": 0.005, ""clf__hidden_layer_sizes"": [16], ""clf__learning_rate_init"": 0.001}"
+Gradient Boosting,1,14.630478186999994,0,"{""clf__learning_rate"": 0.05, ""clf__max_depth"": 2, ""clf__n_estimators"": 120}"
+Gradient Boosting,2,14.34500058599997,0,"{""clf__learning_rate"": 0.1, ""clf__max_depth"": 2, ""clf__n_estimators"": 80}"
+Gradient Boosting,3,14.460575329999983,0,"{""clf__learning_rate"": 0.05, ""clf__max_depth"": 3, ""clf__n_estimators"": 80}"
+Gradient Boosting,4,14.365193748000024,0,"{""clf__learning_rate"": 0.05, ""clf__max_depth"": 2, ""clf__n_estimators"": 120}"
+Gradient Boosting,5,14.366946748999908,0,"{""clf__learning_rate"": 0.05, ""clf__max_depth"": 3, ""clf__n_estimators"": 80}"

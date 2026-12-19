@@ -1,0 +1,30 @@
+{
+  "model": "Gradient Boosting",
+  "params": {
+    "clf__learning_rate": 0.1,
+    "clf__max_depth": 3,
+    "clf__n_estimators": 50
+  },
+  "threshold": 0.26,
+  "rule": "probability >= threshold",
+  "selection": "mean outer ROC_AUC then AP then model name",
+  "seed": 42,
+  "checksum": "16320C9C1EC72448DB59AA0A26A0B95401046BEF5D02FD3AEB906448E3055E91",
+  "n_tuning": 4494,
+  "n_calibration": 1126,
+  "holdout_status": "Historical P11-P13; not independent",
+  "versions": {
+    "python": "3.13.18",
+    "seed": 42,
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.6.1",
+    "matplotlib": "3.10.0",
+    "joblib": "1.6.0",
+    "threadpoolctl": "3.8.0",
+    "ipykernel": "6.17.1"
+  },
+  "final_fit_seconds": 15.944998234999957,
+  "final_fit_convergence_warnings": 0
+}

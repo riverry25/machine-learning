@@ -1,0 +1,49 @@
+{
+  "seed": 42,
+  "sha256_lf": "16320C9C1EC72448DB59AA0A26A0B95401046BEF5D02FD3AEB906448E3055E91",
+  "initial_development": 5634,
+  "development": 5620,
+  "historical_holdout": 1409,
+  "excluded_development": 14,
+  "outer_fold_audit": [
+    {
+      "Fold": 1,
+      "Tuning": 3601,
+      "Calibration": 896,
+      "Validation": 1123,
+      "Overlap grup": 0
+    },
+    {
+      "Fold": 2,
+      "Tuning": 3593,
+      "Calibration": 902,
+      "Validation": 1125,
+      "Overlap grup": 0
+    },
+    {
+      "Fold": 3,
+      "Tuning": 3593,
+      "Calibration": 900,
+      "Validation": 1127,
+      "Overlap grup": 0
+    },
+    {
+      "Fold": 4,
+      "Tuning": 3598,
+      "Calibration": 898,
+      "Validation": 1124,
+      "Overlap grup": 0
+    },
+    {
+      "Fold": 5,
+      "Tuning": 3598,
+      "Calibration": 901,
+      "Validation": 1121,
+      "Overlap grup": 0
+    }
+  ],
+  "overlap_after_filter": 0,
+  "final_tuning": 4494,
+  "final_calibration": 1126,
+  "historical_holdout_status": "Historical P11-P13; not independent"
+}

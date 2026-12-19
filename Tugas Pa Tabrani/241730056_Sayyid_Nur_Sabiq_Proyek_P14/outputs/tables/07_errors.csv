@@ -1,0 +1,4 @@
+Kasus,Fold,Aktual,Prediksi,Skor,Threshold,Bukti,Hipotesis penyebab,Kategori,Usulan uji
+FP,1,0,1,0.8607183950780978,0.28,Kontrak=Month-to-month; margin=0.58072,Profil non-churn mirip churn,Representasi/model,Bandingkan distribusi skor dan model sederhana
+FN,2,1,0,0.015495323891602648,0.29,Kontrak=Two year; margin=0.27450,Informasi fitur tidak cukup membedakan label,Data/model,Uji class weighting dan kontrak panjang
+Borderline,5,0,0,0.2699456981634246,0.27,Kontrak=One year; margin=0.00005,Margin skor terhadap threshold kecil,Threshold,Uji Top-K dan perubahan threshold pada development

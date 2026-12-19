@@ -1,0 +1,47 @@
+{
+  "protocol": "P14-revisi-group-v1",
+  "seed": 42,
+  "source_url": "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv",
+  "sha256_lf": "16320C9C1EC72448DB59AA0A26A0B95401046BEF5D02FD3AEB906448E3055E91",
+  "initial_split": {
+    "test_size": 0.2,
+    "stratify": true
+  },
+  "profile_group": "hash of 19 normalized features; no ID/target",
+  "remove_development_overlap": true,
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "calibration_folds": 5,
+  "final_split_seed": 142,
+  "primary_metric": "ROC_AUC",
+  "tie_break": [
+    "AP",
+    "Model ascending"
+  ],
+  "baseline": "Dummy most_frequent",
+  "candidates_per_active_model": 12,
+  "models": [
+    "Gradient Boosting",
+    "Logistic Regression",
+    "MLP",
+    "Decision Tree",
+    "Dummy"
+  ],
+  "preprocessing": "median numeric, StandardScaler, mode categorical, OHE drop first unknown ignore",
+  "cost": {
+    "FP": 20,
+    "FN": 120,
+    "currency": "USD simulation"
+  },
+  "cap": 0.4,
+  "policies": [
+    "Default 0.50",
+    "Historical 0.30",
+    "Selected",
+    "Top-K 40%"
+  ],
+  "final_model": "Gradient Boosting",
+  "final_threshold": 0.26,
+  "holdout_status": "Historical P11-P13; not independent",
+  "canonical_source": "241730056_Sayyid_Nur_Sabiq_Proyek_P14.ipynb"
+}

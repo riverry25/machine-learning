@@ -1,0 +1,315 @@
+{
+  "protocol": "P14-revisi-group-v1",
+  "environment": {
+    "python": "3.13.18",
+    "seed": 42,
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.6.1",
+    "matplotlib": "3.10.0",
+    "joblib": "1.6.0",
+    "threadpoolctl": "3.8.0",
+    "ipykernel": "6.17.1"
+  },
+  "outer_fit_log": [
+    {
+      "Model": "Dummy",
+      "Fold": 1,
+      "Seconds": 0.057264547,
+      "Convergence warnings": 0,
+      "Params": "{}"
+    },
+    {
+      "Model": "Dummy",
+      "Fold": 2,
+      "Seconds": 0.036852508,
+      "Convergence warnings": 0,
+      "Params": "{}"
+    },
+    {
+      "Model": "Dummy",
+      "Fold": 3,
+      "Seconds": 0.041509149,
+      "Convergence warnings": 0,
+      "Params": "{}"
+    },
+    {
+      "Model": "Dummy",
+      "Fold": 4,
+      "Seconds": 0.03581113,
+      "Convergence warnings": 0,
+      "Params": "{}"
+    },
+    {
+      "Model": "Dummy",
+      "Fold": 5,
+      "Seconds": 0.035736223,
+      "Convergence warnings": 0,
+      "Params": "{}"
+    },
+    {
+      "Model": "Logistic Regression",
+      "Fold": 1,
+      "Seconds": 2.770869613,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__C\": 10}"
+    },
+    {
+      "Model": "Logistic Regression",
+      "Fold": 2,
+      "Seconds": 3.162263274,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__C\": 10}"
+    },
+    {
+      "Model": "Logistic Regression",
+      "Fold": 3,
+      "Seconds": 3.327309761,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__C\": 5}"
+    },
+    {
+      "Model": "Logistic Regression",
+      "Fold": 4,
+      "Seconds": 2.775394689,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__C\": 10}"
+    },
+    {
+      "Model": "Logistic Regression",
+      "Fold": 5,
+      "Seconds": 2.679711858,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__C\": 1}"
+    },
+    {
+      "Model": "Decision Tree",
+      "Fold": 1,
+      "Seconds": 2.167061502,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__max_depth\": 4, \"clf__min_samples_leaf\": 10}"
+    },
+    {
+      "Model": "Decision Tree",
+      "Fold": 2,
+      "Seconds": 2.411663921,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__max_depth\": 5, \"clf__min_samples_leaf\": 20}"
+    },
+    {
+      "Model": "Decision Tree",
+      "Fold": 3,
+      "Seconds": 2.842369897,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__max_depth\": 5, \"clf__min_samples_leaf\": 40}"
+    },
+    {
+      "Model": "Decision Tree",
+      "Fold": 4,
+      "Seconds": 2.187079462,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__max_depth\": 6, \"clf__min_samples_leaf\": 40}"
+    },
+    {
+      "Model": "Decision Tree",
+      "Fold": 5,
+      "Seconds": 2.180684167,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__max_depth\": 5, \"clf__min_samples_leaf\": 20}"
+    },
+    {
+      "Model": "MLP",
+      "Fold": 1,
+      "Seconds": 63.65238263,
+      "Convergence warnings": 37,
+      "Params": "{\"clf__alpha\": 0.0005, \"clf__hidden_layer_sizes\": [16], \"clf__learning_rate_init\": 0.001}"
+    },
+    {
+      "Model": "MLP",
+      "Fold": 2,
+      "Seconds": 61.957747029,
+      "Convergence warnings": 37,
+      "Params": "{\"clf__alpha\": 0.005, \"clf__hidden_layer_sizes\": [16], \"clf__learning_rate_init\": 0.001}"
+    },
+    {
+      "Model": "MLP",
+      "Fold": 3,
+      "Seconds": 62.511936062,
+      "Convergence warnings": 37,
+      "Params": "{\"clf__alpha\": 0.0005, \"clf__hidden_layer_sizes\": [16], \"clf__learning_rate_init\": 0.001}"
+    },
+    {
+      "Model": "MLP",
+      "Fold": 4,
+      "Seconds": 61.496583134,
+      "Convergence warnings": 37,
+      "Params": "{\"clf__alpha\": 0.0005, \"clf__hidden_layer_sizes\": [16], \"clf__learning_rate_init\": 0.001}"
+    },
+    {
+      "Model": "MLP",
+      "Fold": 5,
+      "Seconds": 62.129234726,
+      "Convergence warnings": 37,
+      "Params": "{\"clf__alpha\": 0.005, \"clf__hidden_layer_sizes\": [16], \"clf__learning_rate_init\": 0.001}"
+    },
+    {
+      "Model": "Gradient Boosting",
+      "Fold": 1,
+      "Seconds": 14.630478187,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__learning_rate\": 0.05, \"clf__max_depth\": 2, \"clf__n_estimators\": 120}"
+    },
+    {
+      "Model": "Gradient Boosting",
+      "Fold": 2,
+      "Seconds": 14.345000586,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__learning_rate\": 0.1, \"clf__max_depth\": 2, \"clf__n_estimators\": 80}"
+    },
+    {
+      "Model": "Gradient Boosting",
+      "Fold": 3,
+      "Seconds": 14.46057533,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__learning_rate\": 0.05, \"clf__max_depth\": 3, \"clf__n_estimators\": 80}"
+    },
+    {
+      "Model": "Gradient Boosting",
+      "Fold": 4,
+      "Seconds": 14.365193748,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__learning_rate\": 0.05, \"clf__max_depth\": 2, \"clf__n_estimators\": 120}"
+    },
+    {
+      "Model": "Gradient Boosting",
+      "Fold": 5,
+      "Seconds": 14.366946749,
+      "Convergence warnings": 0,
+      "Params": "{\"clf__learning_rate\": 0.05, \"clf__max_depth\": 3, \"clf__n_estimators\": 80}"
+    }
+  ],
+  "summary": [
+    {
+      "Model": "Gradient Boosting",
+      "ROC_AUC": 0.8480639184,
+      "AP": 0.6673251332,
+      "F1": 0.5747490125,
+      "Recall": 0.4976304201,
+      "Precision": 0.6829527499,
+      "Balanced_Acc": 0.7069601036,
+      "Brier": 0.134432696,
+      "LogLoss": 0.4156140475,
+      "ROC_AUC_SD": 0.0110078109,
+      "Mean_seconds": 14.43363892,
+      "Convergence warnings": 0
+    },
+    {
+      "Model": "Logistic Regression",
+      "ROC_AUC": 0.8463293068,
+      "AP": 0.6613453228,
+      "F1": 0.6001673132,
+      "Recall": 0.5526649133,
+      "Precision": 0.6575730662,
+      "Balanced_Acc": 0.7244178057,
+      "Brier": 0.1347919137,
+      "LogLoss": 0.4166336932,
+      "ROC_AUC_SD": 0.0110732919,
+      "Mean_seconds": 2.943109839,
+      "Convergence warnings": 0
+    },
+    {
+      "Model": "MLP",
+      "ROC_AUC": 0.8422582602,
+      "AP": 0.6573966505,
+      "F1": 0.5897234883,
+      "Recall": 0.5443111647,
+      "Precision": 0.6456426176,
+      "Balanced_Acc": 0.7180995883,
+      "Brier": 0.136639558,
+      "LogLoss": 0.4211129622,
+      "ROC_AUC_SD": 0.0114009036,
+      "Mean_seconds": 62.3495767162,
+      "Convergence warnings": 185
+    },
+    {
+      "Model": "Decision Tree",
+      "ROC_AUC": 0.8222617966,
+      "AP": 0.6138373477,
+      "F1": 0.5594891185,
+      "Recall": 0.5053655388,
+      "Precision": 0.6404792389,
+      "Balanced_Acc": 0.7000222445,
+      "Brier": 0.1427918532,
+      "LogLoss": 0.5039065708,
+      "ROC_AUC_SD": 0.0145979258,
+      "Mean_seconds": 2.3577717898,
+      "Convergence warnings": 0
+    },
+    {
+      "Model": "Dummy",
+      "ROC_AUC": 0.5,
+      "AP": 0.2651217872,
+      "F1": 0.0,
+      "Recall": 0.0,
+      "Precision": 0.0,
+      "Balanced_Acc": 0.5,
+      "Brier": 0.2651217872,
+      "LogLoss": 9.5559578024,
+      "ROC_AUC_SD": 0.0,
+      "Mean_seconds": 0.0414347114,
+      "Convergence warnings": 0
+    }
+  ],
+  "historical": {
+    "Model": "Gradient Boosting",
+    "Scope": "Historical holdout (not blind)",
+    "Threshold": 0.26,
+    "ROC_AUC": 0.8429887106,
+    "AP": 0.6568123409,
+    "F1": 0.6168224299,
+    "Recall": 0.7941176471,
+    "Precision": 0.5042444822,
+    "Balanced_Acc": 0.7559960216,
+    "Brier": 0.1368284503,
+    "LogLoss": 0.4188042386,
+    "FPR": 0.2821256039,
+    "Flag_rate": 0.4180269695,
+    "Cost_USD": 15080,
+    "TN": 743,
+    "FP": 292,
+    "FN": 77,
+    "TP": 297
+  },
+  "final_manifest": {
+    "model": "Gradient Boosting",
+    "params": {
+      "clf__learning_rate": 0.1,
+      "clf__max_depth": 3,
+      "clf__n_estimators": 50
+    },
+    "threshold": 0.26,
+    "rule": "probability >= threshold",
+    "selection": "mean outer ROC_AUC then AP then model name",
+    "seed": 42,
+    "checksum": "16320C9C1EC72448DB59AA0A26A0B95401046BEF5D02FD3AEB906448E3055E91",
+    "n_tuning": 4494,
+    "n_calibration": 1126,
+    "holdout_status": "Historical P11-P13; not independent",
+    "versions": {
+      "python": "3.13.18",
+      "seed": 42,
+      "numpy": "2.4.6",
+      "pandas": "2.2.3",
+      "scipy": "1.16.3",
+      "scikit-learn": "1.6.1",
+      "matplotlib": "3.10.0",
+      "joblib": "1.6.0",
+      "threadpoolctl": "3.8.0",
+      "ipykernel": "6.17.1"
+    },
+    "final_fit_seconds": 15.944998234999957,
+    "final_fit_convergence_warnings": 0
+  },
+  "notes": "Outer fit times/warnings from saved run; historical holdout not independent. Final-fit timing/warnings in final_manifest; diagnosis in 10_overfit_summary.csv."
+}
